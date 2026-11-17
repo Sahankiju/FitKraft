@@ -1,13 +1,19 @@
 import { AppShell, Stack, Group, Text, Breadcrumbs, Burger,Anchor,
-  Button,
   Divider,
   Drawer,
-  ScrollArea,} from "@mantine/core";
+  ScrollArea,
+  Avatar} from "@mantine/core";
 import { useLocation, Link } from "react-router-dom";
 import { useDisclosure } from '@mantine/hooks';
 import classes from "./Navbar.module.css"
+import { authClient } from "../../lib/auth-client";
 
 export function Navbar() {
+
+  const { data: session, isPending } = authClient.useSession();
+
+  const user = session?.user;
+
   const location = useLocation();
 
   const pathNames = location.pathname.split("/").filter(crumb => crumb !== '');
@@ -50,14 +56,54 @@ export function Navbar() {
           <Group gap="xl" visibleFrom="sm">
             <Anchor className={classes.hover} component={Link} to="/home" >Home</Anchor>
             <Anchor className={classes.hover} component={Link} to="/product" >Product</Anchor>
-            <Anchor className={classes.hover} href="#howitworks" >How it Works</Anchor>
+            <Anchor
+              className={classes.hover}
+              component={Link}
+              to="/home"
+              onClick={(event) => {
+                if (window.location.pathname === "/home") {
+                  event.preventDefault();
+
+                  document.getElementById("howitworks")?.scrollIntoView({
+                    behavior: "smooth",
+                  });
+                } else {
+                  sessionStorage.setItem("scrollToHowItWorks", "true");
+                }
+              }}
+            >
+              How it Works
+            </Anchor>
             <Anchor className={classes.hover} component={Link} to="/home" >About</Anchor>
             <Anchor className={classes.hover} component={Link} to="/home" >Contact</Anchor>
           </Group>
 
           <Group visibleFrom="sm">
-            <Anchor href="#">Cart</Anchor>
-            <Anchor href="#">Profile</Anchor>
+            {!isPending &&(
+              user? (
+                <Anchor href="#">Cart</Anchor>
+              ):(
+                <Anchor component={Link} to="/register" fw={600}>
+                  Sign In
+                </Anchor>
+              )
+            )}
+            {!isPending && (
+              user ? (
+                <Anchor component={Link} to="/profile" underline="never">
+                  <Avatar
+                    src={user.image}
+                    name={user.name}
+                    radius="xl"
+                    color="initials"
+                  />
+                </Anchor>
+              ) : (
+                <Anchor component={Link} to="/Login" fw={600}>
+                  Login
+                </Anchor>
+              )
+            )}
           </Group>
           <Burger
             opened={drawerOpened}
@@ -84,14 +130,55 @@ export function Navbar() {
           <Divider my="sm" />
             <Anchor className={classes.hover} component={Link} to="/home" display="block">Home</Anchor>
             <Anchor className={classes.hover} component={Link} to="/home" display="block">Categories</Anchor>
-            <Anchor className={classes.hover} component={Link} to="/home" display="block">How it Works</Anchor>
+            <Anchor
+              className={classes.hover}
+              component={Link}
+              to="/home"
+              display="block"
+              onClick={(event) => {
+                if (window.location.pathname === "/home") {
+                  event.preventDefault();
+
+                  document.getElementById("howitworks")?.scrollIntoView({
+                    behavior: "smooth",
+                  });
+                } else {
+                  sessionStorage.setItem("scrollToHowItWorks", "true");
+                }
+              }}
+            >
+              How it Works
+            </Anchor>
             <Anchor className={classes.hover} component={Link} to="/home" display="block">About</Anchor>
             <Anchor className={classes.hover} component={Link} to="/home" display="block">Contact</Anchor>
           <Divider my="sm" />
 
           <Group justify="center" grow pb="xl" px="md">
-            <Button variant="default">Cart</Button>
-            <Button>Profile</Button>
+            {!isPending &&(
+              user? (
+                <Anchor href="#">Cart</Anchor>
+              ):(
+                <Anchor component={Link} to="/register" fw={600}>
+                  Sign In
+                </Anchor>
+              )
+            )}
+            {!isPending && (
+              user ? (
+                <Anchor component={Link} to="/profile" underline="never">
+                  <Avatar
+                    src={user.image}
+                    name={user.name}
+                    radius="xl"
+                    color="initials"
+                  />
+                </Anchor>
+              ) : (
+                <Anchor component={Link} to="/Login" fw={600}>
+                  Login
+                </Anchor>
+              )
+            )}
           </Group>
         </ScrollArea>
       </Drawer>

@@ -14,9 +14,18 @@ import HowItWorks from "../../components/site/howItWorks";
 import AboutUs from "../about/aboutUs";
 import HeroSection from "../../components/site/heroSection";
 import BestSeller from "../../components/categories/bestSeller";
-
+import { useEffect } from "react";
 export default function HomePage() {
   const isMd = useMediaQuery("(min-width: 768px)");
+    useEffect(() => {
+    if (sessionStorage.getItem("scrollToHowItWorks") === "true") {
+      document.getElementById("howitworks")?.scrollIntoView({
+        behavior: "smooth",
+      });
+
+      sessionStorage.removeItem("scrollToHowItWorks");
+    }
+  }, []);
 
   return (
     <ScrollArea w="100%" h="100%">

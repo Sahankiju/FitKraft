@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { authClient } from "../../lib/auth-client";
 import { XIcon, CheckIcon } from "@phosphor-icons/react";
 import {
@@ -13,6 +13,7 @@ import {
   Text,
   TextInput,
   Title,
+  Anchor
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 
@@ -121,6 +122,12 @@ export default function SignUp() {
               <Button type="submit" fullWidth className="primaryButton">
                 Sign Up
               </Button>
+              <Text ta="center" size="sm">
+                Already have an account?{" "}
+                <Anchor component={Link} to="/login" fw={600}>
+                  Login
+                </Anchor>
+              </Text>
 
               <Divider label="OR" labelPosition="center" />
 

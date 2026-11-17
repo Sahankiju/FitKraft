@@ -14,6 +14,7 @@ import CustomisationsPage from "../page/Customisations/CustomisationsPage";
 import AdminRoute from "./adminRoute";
 import RouteError from "./routeError";
 import { measurementLoader } from "../page/measurement/measurement.Loader";
+import ProfilePage from "../page/profile/profilePage";
 
 export const router = createBrowserRouter([
   {
@@ -25,6 +26,10 @@ export const router = createBrowserRouter([
         element: <HomePage />,
       },
     ],
+  },
+  {
+    path: "/profile",
+    element: <ProfilePage/>
   },
   {
     path: "/product",

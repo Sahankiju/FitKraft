@@ -35,7 +35,7 @@ export default function HowItWorks() {
   const navigate = useNavigate();
   const isMd = useMediaQuery("(min-width: 768px)");
   return (
-    <Box className={classes.content} w="100%">
+    <Box id="howitworks" className={classes.content} w="100%">
       <Stack align="center" gap={0} w="100%">
         <Text className={classes.eyebrow} c="dimmed">
           Simple Process

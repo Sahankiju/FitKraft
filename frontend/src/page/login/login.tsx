@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { authClient } from "../../lib/auth-client";
 import {
   Button,
@@ -12,6 +12,7 @@ import {
   Text,
   TextInput,
   Title,
+  Anchor
 } from "@mantine/core";
 
 export default function SignIn() {
@@ -96,6 +97,12 @@ export default function SignIn() {
               <Button type="submit" fullWidth className="primaryButton">
                 Login
               </Button>
+              <Text ta="center" size="sm" >
+                Don't have an account?{" "}
+                <Anchor component={Link} to="/register" fw={600}>
+                  Sign Up
+                </Anchor>
+              </Text>
 
               <Divider label="OR" labelPosition="center" />
 
