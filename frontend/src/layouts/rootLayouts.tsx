@@ -1,4 +1,4 @@
-import { AppShell } from "@mantine/core";
+import { AppShell,Box } from "@mantine/core";
 import { Outlet } from "react-router-dom";
 import { Navbar } from "../components/site/Navbar";
 import { Footer } from "../components/site/footer";
@@ -19,8 +19,12 @@ export default function RootLayout() {
       </AppShell.Header>
 
       <AppShell.Main>
-        <Outlet  />
-        <Footer />
+        <Box className={classes.content}>
+          <Outlet />
+        </Box>
+        <Box className={classes.footer}>
+          <Footer />
+        </Box>
       </AppShell.Main>
     </AppShell>
   );

@@ -1,4 +1,3 @@
-
 import {
     Card,
     Stack,
@@ -42,30 +41,33 @@ export default function SummaryCard({
     onProfile,
     onAdd,
 }: Props) {
-    
-const formatHeight = (inches?: number) =>
-    inches ? `${Math.floor(inches / 12)}'${Math.round(inches % 12)}"` : null;
 
-const options = profiles.map((profile) => {
-    const height = formatHeight(profile.measurements?.height);
+    const formatHeight = (inches?: number) =>
+        inches
+            ? `${Math.floor(inches / 12)}'${Math.round(inches % 12)}"`
+            : null;
 
-    return {
-        value: profile.id,
-        label: height ? `${profile.name} · ${height} height` : profile.name,
-    };
-});
+    const options = profiles.map((profile) => {
+        const height = formatHeight(profile.measurements?.height);
+
+        return {
+            value: profile.id,
+            label: height
+                ? `${profile.name} · ${height} height`
+                : profile.name,
+        };
+    });
 
     return (
         <Card withBorder radius="md" padding="md">
             <Stack gap="sm">
-                {/* Total and delivery estimate */}
                 <Group justify="space-between" align="center">
                     <Stack gap={2}>
                         <Text size="xs" c="dimmed">
                             Total
                         </Text>
 
-                        <Text >
+                        <Text>
                             {npr(total)}
                         </Text>
                     </Stack>
@@ -83,7 +85,6 @@ const options = profiles.map((profile) => {
 
                 <Divider />
 
-                {/* Price breakdown */}
                 <Stack gap="xs">
                     <Group justify="space-between">
                         <Text size="xs" c="dimmed">
@@ -110,7 +111,6 @@ const options = profiles.map((profile) => {
 
                 <Divider />
 
-                {/* Measurement profile */}
                 <Select
                     classNames={{ input: "inputField" }}
                     size="sm"
@@ -124,7 +124,6 @@ const options = profiles.map((profile) => {
                     allowDeselect={false}
                 />
 
-                {/* Add to cart */}
                 <Button
                     className="primaryButton"
                     fullWidth
@@ -134,7 +133,6 @@ const options = profiles.map((profile) => {
                     Add to cart
                 </Button>
 
-                {/* Footer */}
                 <Text size="xs" c="dimmed" ta="center">
                     Free alterations in 7 days
                     {" · "}

@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+
 import {
     Box,
     Image,
@@ -20,7 +20,6 @@ export default function Gallery({ images, alt }: Props) {
 
     return (
         <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
-            {/* Main image */}
             <Box
                 w="100%"
                 style={{
@@ -46,7 +45,6 @@ export default function Gallery({ images, alt }: Props) {
                 )}
             </Box>
 
-            {/* Image thumbnails */}
             {images.length > 1 && (
                 <SimpleGrid cols={4} spacing="xs">
                     {images.map((src, index) => (
