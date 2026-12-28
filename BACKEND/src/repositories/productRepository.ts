@@ -2,7 +2,7 @@ import { db } from "../db/db_connection";
 import { product } from "../db/schema/product_schema";
 import { product_images } from "../db/schema/product_images";
 import type { CreateProduct } from "../zodSchema/productSchema";
-import { eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 
 export const productRepository = {
     getProducts: async (options: {
@@ -34,15 +34,20 @@ export const productRepository = {
             return null;
         }
 
-        const images = await db
-            .select()
-            .from(product_images)
-            .where(eq(product_images.product_id, productId));
+        const images = await productRepository.getProductImages(productId);
 
         return {
             ...result,
             images,
         };
+    },
+
+    getProductImages: async (productId: string) => {
+        return db
+            .select()
+            .from(product_images)
+            .where(eq(product_images.product_id, productId))
+            .orderBy(asc(product_images.display_order));
     },
 
     createProduct: async (productData: CreateProduct) => {
@@ -74,21 +79,37 @@ export const productRepository = {
             )
             .returning();
     },
-    updateProduct: async (
-    productId: string,
-    productData: Partial<CreateProduct>
-) => {
-    const [result] = await db
-        .update(product)
-        .set(productData)
-        .where(eq(product.id, productId));
 
-    return result;
-},
+    updateProduct: async (
+        productId: string,
+        productData: Partial<typeof product.$inferInsert>
+    ) => {
+        const [result] = await db
+            .update(product)
+            .set({ ...productData, updatedAt: new Date() })
+            .where(eq(product.id, productId))
+            .returning();
+
+        return result;
+    },
 
     deleteProduct: async (productId: string) => {
         return db
             .delete(product)
             .where(eq(product.id, productId));
+    },
+
+    deleteProductImage: async (productId: string, imageId: string) => {
+        const [result] = await db
+            .delete(product_images)
+            .where(
+                and(
+                    eq(product_images.id, imageId),
+                    eq(product_images.product_id, productId),
+                )
+            )
+            .returning();
+
+        return result;
     },
 };
