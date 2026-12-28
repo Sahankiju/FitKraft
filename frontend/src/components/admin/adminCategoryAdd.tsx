@@ -9,6 +9,7 @@ import {
     Button,
     Stack,
     Alert,
+    Group
 } from "@mantine/core";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/v1`;
@@ -137,9 +138,17 @@ export default function AdminCategoryAdd() {
                         autosize
                     />
 
-                    <Button type="submit" className="primaryButton" loading={submitting} mt="sm">
-                        Create category
-                    </Button>
+                    <Group grow mt="md">
+                        <Button
+                            className="secondaryButton"
+                             onClick={() => navigate("/admin/products")}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" className="primaryButton" loading={submitting}>
+                            Create category
+                        </Button>
+                    </Group>
                 </Stack>
             </form>
         </Box>

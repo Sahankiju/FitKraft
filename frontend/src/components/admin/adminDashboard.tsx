@@ -1,76 +1,88 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
 import {
     SimpleGrid,
     Paper,
     Text,
     Title,
     Group,
-    Badge,
     Table,
     Stack,
+    Center,
+    Loader,
 } from "@mantine/core";
+import type { Product } from "../../types/product";
 
-const stats = [
-    {
-        title: "Total Products",
-        value: "32",
-        description: "Products in your store",
-    },
-    {
-        title: "Active Products",
-        value: "28",
-        description: "Currently available",
-    },
-    {
-        title: "Categories",
-        value: "6",
-        description: "Product categories",
-    },
-    {
-        title: "Customisation Groups",
-        value: "12",
-        description: "Available customisation groups",
-    },
-];
+const API_URL = `${import.meta.env.VITE_API_URL}/api/v1`;
 
-const recentProducts = [
-    {
-        id: "1",
-        name: "Shirt Collared",
-        category: "Shirts",
-        price: 2500,
-        status: "Active",
-    },
-    {
-        id: "2",
-        name: "Darwal Surwar",
-        category: "Traditional",
-        price: 4500,
-        status: "Active",
-    },
-    {
-        id: "3",
-        name: "Shirt Coat",
-        category: "Formal",
-        price: 5500,
-        status: "Inactive",
-    },
-];
+type Category = {
+    id: string;
+    name: string;
+};
 
 export default function Dashboard() {
+    const [products, setProducts] = useState<Product[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        Promise.all([
+            axios.get<Product[]>(`${API_URL}/products`, {
+                signal: controller.signal,
+            }),
+            axios.get<Category[]>(`${API_URL}/categories`, {
+                signal: controller.signal,
+            }),
+        ])
+            .then(([productsRes, categoriesRes]) => {
+                setProducts(productsRes.data);
+                setCategories(categoriesRes.data);
+            })
+            .catch((err) => {
+                if (!axios.isCancel(err)) {
+                    console.error("Failed to load dashboard data:", err);
+                }
+            })
+            .finally(() => setLoading(false));
+
+        return () => controller.abort();
+    }, []);
+
+    const categoryNameById = new Map(
+        categories.map((category) => [category.id, category.name])
+    );
+
+    const stats = [
+        {
+            title: "Total Products",
+            value: String(products.length),
+            description: "Products in your store",
+        },
+        {
+            title: "Categories",
+            value: String(categories.length),
+            description: "Product categories",
+        },
+    ];
+
+    const recentProducts = [...products]
+        .sort(
+            (a, b) =>
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime()
+        )
+        .slice(0, 4);
+
     const rows = recentProducts.map((product) => (
         <Table.Tr key={product.id}>
             <Table.Td>{product.name}</Table.Td>
-            <Table.Td>{product.category}</Table.Td>
             <Table.Td>
-                NPR {product.price.toLocaleString("en-IN")}
+                {categoryNameById.get(product.category_id) ?? "—"}
             </Table.Td>
             <Table.Td>
-                <Badge
-                    color={product.status === "Active" ? "green" : "gray"}
-                    variant="light"
-                >
-                    {product.status}
-                </Badge>
+                NPR {product.price.toLocaleString("en-IN")}
             </Table.Td>
         </Table.Tr>
     ));
@@ -84,49 +96,63 @@ export default function Dashboard() {
                 </Text>
             </div>
 
-            <SimpleGrid cols={{ base: 1, xs: 2, lg: 4 }}>
-                {stats.map((stat) => (
-                    <Paper key={stat.title} withBorder p="lg" radius="md">
-                        <Text size="sm" c="dimmed" fw={500}>
-                            {stat.title}
-                        </Text>
+            {loading ? (
+                <Center py="xl">
+                    <Loader />
+                </Center>
+            ) : (
+                <>
+                    <SimpleGrid cols={{ base: 1, xs: 2 }}>
+                        {stats.map((stat) => (
+                            <Paper
+                                key={stat.title}
+                                withBorder
+                                p="lg"
+                                radius="md"
+                            >
+                                <Text size="sm" c="dimmed" fw={500}>
+                                    {stat.title}
+                                </Text>
 
-                        <Title order={2} mt="sm">
-                            {stat.value}
-                        </Title>
+                                <Title order={2} mt="sm">
+                                    {stat.value}
+                                </Title>
 
-                        <Text size="xs" c="dimmed" mt="xs">
-                            {stat.description}
-                        </Text>
+                                <Text size="xs" c="dimmed" mt="xs">
+                                    {stat.description}
+                                </Text>
+                            </Paper>
+                        ))}
+                    </SimpleGrid>
+
+                    <Paper withBorder p="lg" pb={0} radius="md">
+                        <Group justify="space-between" mb="lg">
+                            <div>
+                                <Title order={4}>Recent Products</Title>
+                                <Text size="xs" c="dimmed">
+                                    Recently added products
+                                </Text>
+                            </div>
+                        </Group>
+
+                        <Table.ScrollContainer minWidth={450}>
+                            <Table highlightOnHover verticalSpacing="md">
+                                <Table.Thead>
+                                    <Table.Tr>
+                                        <Table.Th>Product</Table.Th>
+                                        <Table.Th>Category</Table.Th>
+                                        <Table.Th>Price</Table.Th>
+                                    </Table.Tr>
+                                </Table.Thead>
+
+                                <Table.Tbody>
+                                    {rows}
+                                </Table.Tbody>
+                            </Table>
+                        </Table.ScrollContainer>
                     </Paper>
-                ))}
-            </SimpleGrid>
-
-            <Paper withBorder p="lg" radius="md">
-                <Group justify="space-between" mb="lg">
-                    <div>
-                        <Title order={4}>Recent Products</Title>
-                        <Text size="xs" c="dimmed">
-                            Recently added products
-                        </Text>
-                    </div>
-                </Group>
-
-                <Table.ScrollContainer minWidth={550}>
-                    <Table highlightOnHover verticalSpacing="md">
-                        <Table.Thead>
-                            <Table.Tr>
-                                <Table.Th>Product</Table.Th>
-                                <Table.Th>Category</Table.Th>
-                                <Table.Th>Price</Table.Th>
-                                <Table.Th>Status</Table.Th>
-                            </Table.Tr>
-                        </Table.Thead>
-
-                        <Table.Tbody>{rows}</Table.Tbody>
-                    </Table>
-                </Table.ScrollContainer>
-            </Paper>
+                </>
+            )}
         </Stack>
     );
 }

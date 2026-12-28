@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 
 const links = [
     { label: "Dashboard", path: "/admin" },
-    { label: "Add Product", path: "/admin/products"},
+    { label: "Products", path: "/admin/products"},
     { label: "Customisation", path: "/admin/customisation" },
 ];
 
