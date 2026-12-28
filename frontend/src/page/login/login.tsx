@@ -20,11 +20,19 @@ export default function SignIn() {
 
   const navigate = useNavigate();
 
-  const loginWithGoogle = async () => {
-    await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "http://localhost:5173/",
-    });
+    const loginWithGoogle = async () => {
+      try {
+          const {  error } = await authClient.signIn.social({
+              provider: "google",
+              callbackURL: "http://localhost:5173/home",
+          });
+
+          if (error) {
+              console.error("Google login failed:", error);
+          }
+      } catch (err) {
+          console.error("Google login error:", err);
+      }
   };
 
   const Login = async (e: React.SubmitEvent) => {
@@ -63,6 +71,9 @@ export default function SignIn() {
               </Text>
 
               <TextInput
+                classNames={{
+                  input: "inputField",
+                }}
                 label="Email"
                 placeholder="Enter your email"
                 type="email"
@@ -72,6 +83,9 @@ export default function SignIn() {
               />
 
               <PasswordInput
+                classNames={{
+                  input: "inputField",
+                }}
                 label="Password"
                 placeholder="Enter your password"
                 value={password}
@@ -79,13 +93,14 @@ export default function SignIn() {
                 required
               />
 
-              <Button type="submit" fullWidth>
+              <Button type="submit" fullWidth className="primaryButton">
                 Login
               </Button>
 
               <Divider label="OR" labelPosition="center" />
 
               <Button
+                className="inputField"
                 type="button"
                 variant="default"
                 fullWidth
