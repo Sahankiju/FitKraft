@@ -24,6 +24,10 @@ export const createProductSchema = z.object({
   category_id: z
     .string()
     .min(1, "Category ID is required"),
+
+  featured: z.coerce
+    .boolean()
+    .optional(),
 });
 
 export type CreateProduct = z.infer<typeof createProductSchema>;

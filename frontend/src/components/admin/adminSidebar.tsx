@@ -2,9 +2,9 @@ import { Stack, NavLink } from "@mantine/core";
 import { Link, useLocation } from "react-router-dom";
 
 const links = [
-    { label: "Dashboard", path: "/admin", icon: "📊" },
-    { label: "Products", path: "/admin/products", icon: "📦" },
-    { label: "Customisation", path: "/admin/customisation", icon: "⚙️" },
+    { label: "Dashboard", path: "/admin" },
+    { label: "Add Product", path: "/admin/products"},
+    { label: "Customisation", path: "/admin/customisation" },
 ];
 
 export default function AdminSidebar() {
@@ -18,7 +18,6 @@ export default function AdminSidebar() {
                     component={Link}
                     to={link.path}
                     label={link.label}
-                    leftSection={link.icon}
                     active={
                         link.path === "/admin"
                             ? location.pathname === "/admin"

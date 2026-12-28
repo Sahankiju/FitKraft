@@ -21,25 +21,25 @@ export default function SignIn() {
 
   const navigate = useNavigate();
 
-    const loginWithGoogle = async () => {
-      try {
-          const {  error } = await authClient.signIn.social({
-              provider: "google",
-              callbackURL: "http://localhost:5173/home",
-          });
+  const loginWithGoogle = async () => {
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "http://localhost:5173/home",
+      });
 
-          if (error) {
-              console.error("Google login failed:", error);
-          }
-      } catch (err) {
-          console.error("Google login error:", err);
+      if (error) {
+        console.error("Google login failed:", error);
       }
+    } catch (err) {
+      console.error("Google login error:", err);
+    }
   };
 
-  const Login = async (e: React.SubmitEvent) => {
+  const Login = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const { error } = await authClient.signIn.email({
+    const { data, error } = await authClient.signIn.email({
       email,
       password,
     });
@@ -49,19 +49,14 @@ export default function SignIn() {
       return;
     }
 
-    navigate("/home");
+    const isAdmin = data?.user?.role === "admin";
+    navigate(isAdmin ? "/admin" : "/home");
   };
 
   return (
     <Container size={420} my={80}>
       <Center h="calc(100vh - 160px)">
-        <Paper
-          withBorder
-          shadow="md"
-          p={30}
-          radius="md"
-          w="100%"
-        >
+        <Paper withBorder shadow="md" p={30} radius="md" w="100%">
           <form onSubmit={Login}>
             <Stack>
               <Title order={2} ta="center">
@@ -72,9 +67,7 @@ export default function SignIn() {
               </Text>
 
               <TextInput
-                classNames={{
-                  input: "inputField",
-                }}
+                classNames={{ input: "inputField" }}
                 label="Email"
                 placeholder="Enter your email"
                 type="email"
@@ -84,9 +77,7 @@ export default function SignIn() {
               />
 
               <PasswordInput
-                classNames={{
-                  input: "inputField",
-                }}
+                classNames={{ input: "inputField" }}
                 label="Password"
                 placeholder="Enter your password"
                 value={password}
@@ -97,7 +88,7 @@ export default function SignIn() {
               <Button type="submit" fullWidth className="primaryButton">
                 Login
               </Button>
-              <Text ta="center" size="sm" >
+              <Text ta="center" size="sm">
                 Don't have an account?{" "}
                 <Anchor component={Link} to="/register" fw={600}>
                   Sign Up

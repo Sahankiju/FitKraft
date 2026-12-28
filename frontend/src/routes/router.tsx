@@ -21,7 +21,9 @@ import AdminRoute from "./adminRoute";
 import RouteError from "./routeError";
 
 import Dashboard from "../components/admin/adminDashboard";
-
+import AdminProduct from "../page/admin/adminProduct";
+import AdminProductAdd from "../components/admin/adminProductAdd"
+import AdminCategoryAdd from "../components/admin/adminCategoryAdd"
 function HydrateFallback() {
   return <div>Loading...</div>;
 }
@@ -88,6 +90,23 @@ export const router = createBrowserRouter([
               {
                 path: "customisation",
                 element: <CustomisationsPage />,
+              },
+              {
+                path: "categories/add",
+                element: <AdminCategoryAdd />,
+              },
+              {
+                path: "products",
+                children: [
+                  {
+                    index: true,
+                    element: <AdminProduct />,
+                  },
+                  {
+                    path: "add",
+                    element: <AdminProductAdd />,
+                  },
+                ],
               },
             ],
           },

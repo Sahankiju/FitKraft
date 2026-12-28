@@ -1,8 +1,18 @@
 import { Button, Container, Group, Text, Title } from '@mantine/core';
+import { useNavigate } from 'react-router-dom';
+import { authClient } from '../../lib/auth-client';
 import { Illustration } from './Illustration';
 import classes from './notFound.module.css';
 
-export default function notFound() {
+export default function NotFound() {
+  const navigate = useNavigate();
+  const { data: session } = authClient.useSession();
+
+  const handleGoHome = () => {
+    const isAdmin = session?.user?.role === "admin";
+    navigate(isAdmin ? "/admin" : "/home");
+  };
+
   return (
     <Container className={classes.root}>
       <div className={classes.inner}>
@@ -14,7 +24,7 @@ export default function notFound() {
             page has been moved to another URL. If you think this is an error contact support.
           </Text>
           <Group justify="center">
-            <Button size="md" onClick={() => window.location.href = '/home'} className="primaryButton">
+            <Button size="md" onClick={handleGoHome} className="primaryButton">
               Take me back to home page
             </Button>
           </Group>
