@@ -9,11 +9,10 @@ import {
     Divider,
 } from "@mantine/core";
 
-import type { OptionGroup } from "./productData";
+import type { ProductGroup } from "../../page/productDetail/productDetail.Loader";
 
 type Props = {
-    groups: OptionGroup[];
-    loading: boolean;
+    groups: ProductGroup[];
     selected: Record<string, string>;
     onSelect: (groupId: string, optionId: string) => void;
     notes: string;
@@ -25,7 +24,6 @@ const formatExtra = (amount: number) =>
 
 export default function CustomizeCard({
     groups,
-    loading,
     selected,
     onSelect,
     notes,
@@ -38,11 +36,7 @@ export default function CustomizeCard({
                     Customize your garment
                 </Title>
 
-                {loading ? (
-                    <Text size="sm" c="dimmed">
-                        Loading options…
-                    </Text>
-                ) : groups.length === 0 ? (
+                {groups.length === 0 ? (
                     <Text size="sm" c="dimmed">
                         No customization options for this item.
                     </Text>
@@ -68,19 +62,23 @@ export default function CustomizeCard({
                                             size="sm"
                                             styles={{
                                                 root: {
-                                                    backgroundColor: isActive ? undefined : "var(--bg)",
+                                                    backgroundColor: isActive
+                                                        ? undefined
+                                                        : "var(--bg)",
                                                 },
                                             }}
-                                            onClick={() => onSelect(group.id, option.id)}
+                                            onClick={() =>
+                                                onSelect(group.id, option.id)
+                                            }
                                         >
                                             <Stack gap={0} align="center">
                                                 <Text size="sm">
                                                     {option.name}
                                                 </Text>
 
-                                                {option.priceModifier > 0 && (
+                                                {option.price_modifier > 0 && (
                                                     <Text size="xs">
-                                                        {formatExtra(option.priceModifier)}
+                                                        {formatExtra(option.price_modifier)}
                                                     </Text>
                                                 )}
                                             </Stack>
@@ -96,7 +94,7 @@ export default function CustomizeCard({
 
                 <Textarea
                     classNames={{
-                        input: "inputField"
+                        input: "inputField",
                     }}
                     label="Special notes"
                     placeholder="Anything the tailor should know..."

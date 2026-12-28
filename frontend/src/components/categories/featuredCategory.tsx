@@ -11,8 +11,8 @@ export function FeaturedCategories() {
   return (
     <Group justify="space-between" align="center" w="100%" mt={{ base: 10, md: 20 }} >
       {categories.map((category) => (
-        <UnstyledButton className={classes.category} onClick={() => selectedCategory(category.name)} >
-          <Card  key={category.name} radius="md" bg="var(--bg) " className={classes.categoryCard} >
+        <UnstyledButton key={category.name} className={classes.category} onClick={() => selectedCategory(category.name)} >
+          <Card  radius="md" bg="var(--bg) " className={classes.categoryCard} >
             <Card.Section className={classes.categoryImg}>
               <Image src={category.image} h={ 180 }  />
             </Card.Section>

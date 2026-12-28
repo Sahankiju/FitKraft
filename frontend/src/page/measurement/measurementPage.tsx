@@ -1,7 +1,7 @@
 
 import {  useState } from "react";
 import axios from "axios";
-import { Button, Flex, Group, Modal, Text, Stack, Box } from "@mantine/core";
+import { Button, Flex, Group, Modal, Text, Stack, Box, Anchor } from "@mantine/core";
 
 import type {
     MeasurementProfile,
@@ -13,9 +13,9 @@ import MeasurementForm from "../../components/measurement/measurementForm";
 import classes from "../../components/measurement/measurement.module.css";
 import ProfileList, { type NewProfileInput } from "../../components/measurement/profileList";
 import { notifications } from "@mantine/notifications";
-import { useLoaderData, useNavigate } from "react-router-dom";
+import { useLoaderData, useNavigate, Link } from "react-router-dom";
 import { CURRENT_PROFILE_KEY } from "../../types/measurement";
-
+import { authClient } from "../../lib/auth-client";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/v1/measurement-profiles`;
 
@@ -41,6 +41,36 @@ export default function MeasurementPage() {
     
     
     const navigate = useNavigate();
+
+    const { data: session, isPending } = authClient.useSession();
+
+    if (isPending) {
+        return <Text ta="center" mt="xl">Checking your session...</Text>;
+    }
+
+    if (!session?.user) {
+        return (
+            <Box w="85%" py="xl" mx="auto">
+                <Stack align="center" gap="sm">
+                    <Text fw={600} fz="xl">
+                        Sign in required
+                    </Text>
+
+                    <Text c="dimmed" ta="center">
+                        Please sign in to view and manage your measurement profiles.
+                    </Text>
+
+                    <Anchor component={Link} to="/login" fw={600}>
+                        Sign in to your account
+                    </Anchor>
+                    <Anchor onClick={()=>navigate(-1)} fw={600}>
+                        Back
+                    </Anchor>
+                </Stack>
+            </Box>
+        );
+    }
+
     // The profile shown on the right: the selected one, or the first one
     const selected = creating
     ? null
