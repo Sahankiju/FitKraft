@@ -26,4 +26,20 @@ export const createProductSchema = z.object({
     .min(1, "Category ID is required"),
 });
 
+// thumbnail is left out: it is managed by the image endpoints
+export const updateProductSchema = createProductSchema
+  .omit({ thumbnail: true })
+  .extend({
+    featured: z.boolean(),
+    is_active: z.boolean(),
+  })
+  .partial()
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field is required",
+  });
+
+export const idSchema = z.uuid();
+
 export type CreateProduct = z.infer<typeof createProductSchema>;
+export type UpdateProduct = z.infer<typeof updateProductSchema>;

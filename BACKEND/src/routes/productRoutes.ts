@@ -1,13 +1,22 @@
-
 import { Hono } from "hono";
-import { createProduct, getProducts, getProductById /*validateProductUpload*/ } from "../controllers/productController";
+import {
+    addProductImages,
+    createProduct,
+    deleteProduct,
+    getProductById,
+    getProducts,
+    removeProductImage,
+    updateProduct,
+} from "../controllers/productController";
 
 const productRoutes = new Hono();
 
 productRoutes.get("/products", getProducts);
 productRoutes.post("/products", createProduct);
 productRoutes.get("/products/:id", getProductById);
-productRoutes.get("/products")
-
+productRoutes.patch("/products/:id", updateProduct);
+productRoutes.delete("/products/:id", deleteProduct);
+productRoutes.post("/products/:id/images", addProductImages);
+productRoutes.delete("/products/:id/images/:imageId", removeProductImage);
 
 export default productRoutes;

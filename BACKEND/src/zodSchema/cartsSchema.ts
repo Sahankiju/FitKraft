@@ -1,27 +1,29 @@
-
 import { z } from "zod";
 
+export const MAX_QUANTITY = 100;
+
+// Postgres returns UUIDs in lower case, so lower-case input before comparing.
+const uuid = z.string().uuid().transform((value) => value.toLowerCase());
+
+const quantity = z.number().int().positive().max(MAX_QUANTITY);
+
 export const addCartItemSchema = z.object({
-  product_id: z.string().uuid(),
+  product_id: uuid,
 
-  quantity: z.number().int().positive().default(1),
+  quantity: quantity.default(1),
 
-  selected_customisation: z.record(
-    z.string().uuid(),
-    z.array(z.string().uuid())
-  ).default({}),
+  // { [groupId]: optionId[] }
+  selected_customisation: z.record(uuid, z.array(uuid).max(50)).default({}),
 
-  measurement_profile_id: z.string().uuid().nullable().optional(),
+  measurement_profile_id: uuid.nullable().optional(),
 
-  note: z.string().max(1000).nullable().optional(),
+  note: z.string().trim().max(1000).nullable().optional(),
 });
 
-export const updateCartItemSchema = z.object({
-  quantity: z.number().int().positive(),
-});
+export const updateCartItemSchema = z.object({ quantity });
 
-export type UpdateCartItem = z.infer<
-  typeof updateCartItemSchema
->;
+export const cartItemIdSchema = uuid;
+
+export type UpdateCartItem = z.infer<typeof updateCartItemSchema>;
 
 export type AddCartItem = z.infer<typeof addCartItemSchema>;

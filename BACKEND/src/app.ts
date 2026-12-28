@@ -8,6 +8,7 @@ import { adminOnly } from './middlewares/admin';
 import { auth } from './utils/auth';
 import customisationRoutes from "./routes/customisationRoutes";
 import measurementRoutes from "./routes/measurementRoutes";
+import cartRoutes from './routes/cartRoutes';
 
 
 
@@ -40,6 +41,7 @@ app.route('/api/v1', productRoutes);
 app.route('/api/v1', categoryRoutes);
 app.route("/api/v1", customisationRoutes);
 app.route("/api/v1", measurementRoutes);
+app.route("/api/v1", cartRoutes);
 
 
 export default app;
