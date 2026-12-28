@@ -1,0 +1,141 @@
+import { ordersRepository } from "../repositories/ordersRepository";
+import type { CreateOrder } from "../zodSchema/orderSchema";
+import { cartServices } from "./cartServices";
+import { khaltiService } from "./khaltiService";
+
+// IMPORTANT: Khalti needs paisa. Keep 1 if your prices are stored in paisa,
+// change to 100 if they are stored in rupees.
+const PAISA_PER_PRICE_UNIT = 1;
+const KHALTI_MIN_PAISA = 1000;
+
+export class OrderError extends Error {
+  constructor(message: string, public status: 400 | 404 | 409 | 502, public order_id?: string) {
+    super(message);
+  }
+}
+
+type Order = NonNullable<Awaited<ReturnType<typeof ordersRepository.findById>>>;
+
+const env = (name: string) => {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set`);
+  return value;
+};
+
+const findOwn = async (userId: string, orderId: string) => {
+  const order = await ordersRepository.findById(orderId);
+  if (!order || order.user_id !== userId) throw new OrderError("Order not found", 404);
+  return order;
+};
+
+// The only place a Khalti order becomes "paid": we ask Khalti, not the browser.
+const checkPayment = async (
+  payment: NonNullable<Awaited<ReturnType<typeof ordersRepository.findPayment>>>
+) => {
+  if (payment.status === "Completed") {
+    await ordersRepository.markPaid(payment.order_id);
+    return "Completed";
+  }
+
+  const result = await khaltiService.lookup(payment.pidx);
+  const status =
+    result.status === "Completed" && result.total_amount !== payment.amount
+      ? "Amount mismatch"
+      : result.status;
+
+  await ordersRepository.updatePayment(payment.id, status, result.transaction_id);
+  if (status === "Completed") await ordersRepository.markPaid(payment.order_id);
+  return status;
+};
+
+const startKhalti = async (order: Order) => {
+  const amount = order.total_amount * PAISA_PER_PRICE_UNIT;
+  try {
+    const { pidx, payment_url } = await khaltiService.initiate({
+      return_url: `${env("API_URL")}/payments/khalti/callback`,
+      website_url: env("WEBSITE_URL"),
+      amount,
+      purchase_order_id: order.id,
+      purchase_order_name: `Order ${order.id.slice(0, 8)}`,
+    });
+    await ordersRepository.createPayment({ order_id: order.id, pidx, payment_url, amount });
+    return payment_url;
+  } catch (error) {
+    console.error(error);
+    // The order is saved, so the customer can retry with POST /orders/:id/pay
+    throw new OrderError("Could not start the Khalti payment", 502, order.id);
+  }
+};
+
+export const orderServices = {
+  create: async (userId: string, data: CreateOrder) => {
+    const cart = await cartServices.getCart(userId);
+    if (cart.items.length === 0) throw new OrderError("Your cart is empty", 409);
+    if (cart.items.some((i) => !i.is_available)) {
+      throw new OrderError("Remove unavailable items from your cart first", 409);
+    }
+    if (
+      data.payment_method === "khalti" &&
+      cart.subtotal * PAISA_PER_PRICE_UNIT < KHALTI_MIN_PAISA
+    ) {
+      throw new OrderError("Khalti needs a total of at least Rs. 10", 400);
+    }
+
+    const order = await ordersRepository.createFromCart(
+      userId,
+      { ...data, status: data.payment_method === "cod" ? "confirmed" : "pending_payment" },
+      cart.items.map((i) => ({
+        cart_item_id: i.id,
+        product_id: i.product_id,
+        quantity: i.quantity,
+        unit_price: i.unit_price,
+        sub_total: i.line_total,
+        measurement_profile_id: i.measurement_profile_id,
+        selected_customisation: i.selected_customisation,
+        note: i.note,
+      }))
+    );
+    if (!order) throw new OrderError("Your cart changed, please try again", 409);
+
+    const payment_url = data.payment_method === "khalti" ? await startKhalti(order) : null;
+    return { order, payment_url };
+  },
+
+  list: (userId: string) => ordersRepository.list(userId),
+
+  get: async (userId: string, orderId: string) => {
+    const order = await findOwn(userId, orderId);
+    return { ...order, items: await ordersRepository.getItems(order.id) };
+  },
+
+  // Checks every attempt that is still open. Use it if the customer never came back.
+  verify: async (userId: string, orderId: string) => {
+    const order = await findOwn(userId, orderId);
+    if (order.payment_status !== "paid") {
+      for (const payment of await ordersRepository.getPayments(order.id)) {
+        if (["Initiated", "Pending", "Completed"].includes(payment.status)) {
+          await checkPayment(payment);
+        }
+      }
+    }
+    return findOwn(userId, orderId);
+  },
+
+  pay: async (userId: string, orderId: string) => {
+    const order = await orderServices.verify(userId, orderId);
+    if (order.payment_method !== "khalti") throw new OrderError("This is not a Khalti order", 409);
+    if (order.payment_status === "paid") throw new OrderError("Order is already paid", 409);
+
+    // Reuse an open link, so the customer cannot end up paying two of them.
+    const open = (await ordersRepository.getPayments(order.id)).find((p) =>
+      ["Initiated", "Pending"].includes(p.status)
+    );
+    return { payment_url: open ? open.payment_url : await startKhalti(order) };
+  },
+
+  handleCallback: async (pidx: string) => {
+    const payment = await ordersRepository.findPayment(pidx);
+    if (!payment) throw new OrderError("Payment not found", 404);
+    return { order_id: payment.order_id, status: await checkPayment(payment) };
+  },
+};
