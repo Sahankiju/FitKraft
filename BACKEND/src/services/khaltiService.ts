@@ -7,14 +7,24 @@ const post = async (path: string, body: unknown) => {
 
   const res = await fetch(`${baseUrl()}${path}`, {
     method: "POST",
-    headers: { Authorization: `Key ${key}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Key ${key}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "User-Agent": "FitKraft/1.0",
+    },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   });
+
   const text = await res.text();
-console.log("Khalti raw:", res.url, res.status, text.slice(0, 500));
-let data: Record<string, unknown> | null = null;
-try { data = JSON.parse(text); } catch {}
+  console.log("Khalti raw:", res.url, res.status, text.slice(0, 500));
+
+  let data: Record<string, unknown> | null = null;
+  try {
+    data = JSON.parse(text);
+  } catch {}
+
   return { res, data };
 };
 
