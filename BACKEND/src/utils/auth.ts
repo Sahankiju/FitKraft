@@ -10,7 +10,9 @@ import { admin } from "better-auth/plugins"
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const auth = betterAuth({
-  trustedOrigins: ["http://localhost:5173"],
+  trustedOrigins: ["http://localhost:5173",
+    "https://fit-kraft.vercel.app"
+  ],
 
   baseURL: process.env.BETTER_AUTH_URL,
 
