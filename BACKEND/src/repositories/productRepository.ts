@@ -5,21 +5,18 @@ import type { CreateProduct } from "../zodSchema/productSchema";
 import { and, asc, eq } from "drizzle-orm";
 
 export const productRepository = {
-    getProducts: async (options: {
-        featured?: boolean;
-        limit: number;
-    }) => {
-        if (options.featured === undefined) {
-            return db
-                .select()
-                .from(product)
-                .limit(options.limit);
-        }
-
+    getProducts: async (options: { featured?: boolean; limit: number }) => {
         return db
             .select()
             .from(product)
-            .where(eq(product.featured, options.featured))
+            .where(
+                and(
+                    eq(product.is_active, true),
+                    options.featured === undefined
+                        ? undefined
+                        : eq(product.featured, options.featured)
+                )
+            )
             .limit(options.limit);
     },
 
