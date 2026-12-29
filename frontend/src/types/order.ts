@@ -27,4 +27,4 @@ export type AdminOrder = {
     fulfillment_status: FulfillmentStatus;
     createdAt: string;
     updatedAt: string;
-};
+};    
