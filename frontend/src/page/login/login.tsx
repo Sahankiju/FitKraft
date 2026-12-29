@@ -25,7 +25,7 @@ export default function SignIn() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "http://localhost:5173/home",
+        callbackURL: "https://fit-kraft.vercel.app/home",
       });
 
       if (error) {
