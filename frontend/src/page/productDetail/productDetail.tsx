@@ -72,7 +72,15 @@ function Detail({ product, groups }: ProductDetailData) {
             .catch(() => setProfiles([]));
     }, []);
 
-    const images = product.thumbnail ? [product.thumbnail] : [];
+    // All product images, thumbnail first, without duplicates
+    const images = [
+        ...new Set(
+            [
+                product.thumbnail,
+                ...(product.images ?? []).map((image) => image.image_url),
+            ].filter((url): url is string => Boolean(url))
+        ),
+    ];
 
     // Only options that cost extra appear as price lines
     const extras = groups.flatMap((group) => {

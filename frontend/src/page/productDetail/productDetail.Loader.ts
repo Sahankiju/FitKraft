@@ -5,6 +5,14 @@ import type { Product } from "../../types/product";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/v1`;
 
+export interface ProductImage {
+    id: string;
+    image_url: string;
+    display_order: number;
+}
+
+export type ProductWithImages = Product & { images: ProductImage[] };
+
 export interface ProductOption {
     id: string;
     name: string;
@@ -25,7 +33,7 @@ export interface ProductGroup {
 }
 
 export interface ProductDetailData {
-    product: Product;
+    product: ProductWithImages;
     groups: ProductGroup[];
 }
 
@@ -42,7 +50,7 @@ export async function productDetailLoader({
     try {
         // Both requests start together instead of one after the other
         const [productRes, groupsRes] = await Promise.all([
-            axios.get<Product>(`${API_URL}/products/${productId}`, {
+            axios.get<ProductWithImages>(`${API_URL}/products/${productId}`, {
                 signal: request.signal,
             }),
             axios.get<{ data: ProductGroup[] }>(
