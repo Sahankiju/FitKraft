@@ -3,7 +3,7 @@ import { emailOTPClient } from "better-auth/client/plugins"
 import { adminClient } from "better-auth/client/plugins"
 
 export const authClient = createAuthClient({
-    baseURL: "https://fit-kraft.vercel.app",
+    baseURL: import.meta.env.BetterAuth_Base_Url,
     plugins: [
         emailOTPClient(),
         adminClient(),
