@@ -10,6 +10,7 @@ import customisationRoutes from "./routes/customisationRoutes";
 import measurementRoutes from "./routes/measurementRoutes";
 import cartRoutes from './routes/cartRoutes';
 import orderRoutes from './routes/orderRoutes';
+import esewaRoutes from './routes/esewaRoutes';
 
 
 
@@ -47,6 +48,8 @@ app.route("/api/v1", customisationRoutes);
 app.route("/api/v1", measurementRoutes);
 app.route("/api/v1", cartRoutes);
 app.route("/api/v1", orderRoutes);
+
+app.route("/api/v1/payments/esewa", esewaRoutes);
 
 
 export default app;
