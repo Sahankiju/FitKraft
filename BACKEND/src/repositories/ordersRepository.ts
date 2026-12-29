@@ -1,8 +1,9 @@
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 
 import { db } from "../db/db_connection";
 import { carts } from "../db/schema/carts";
 import { cart_items } from "../db/schema/cart_items";
+import { fulfillment_stage } from "../db/schema/fulfillment_stage";
 import { measurement_profiles } from "../db/schema/measurement_profiles";
 import { order_item } from "../db/schema/order_item";
 import { orders } from "../db/schema/orders";
@@ -80,6 +81,9 @@ export const ordersRepository = {
 
   listAll: () =>
     db.select().from(orders).orderBy(desc(orders.createdAt)),
+
+  listStages: () =>
+    db.select().from(fulfillment_stage).orderBy(asc(fulfillment_stage.position)),
 
   updateFulfillment: async (orderId: string, status: string) => {
     const [row] = await db.update(orders)

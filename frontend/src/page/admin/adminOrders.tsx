@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { Box, Title, Table, SegmentedControl, Center, Loader, Alert, Text } from "@mantine/core";
 import AdminOrderRow from "../../components/admin/adminOrderRow";
-import { FULFILLMENT_STAGES, FULFILLMENT_LABELS, type AdminOrder, type FulfillmentStatus } from "../../types/order";
+import type { AdminOrder, FulfillmentStage, FulfillmentStatus } from "../../types/order";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/v1`;
 
 export default function AdminOrders() {
     const [orders, setOrders] = useState<AdminOrder[]>([]);
+    const [stages, setStages] = useState<FulfillmentStage[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
+    const [stagesError, setStagesError] = useState(false);
     const [activeTab, setActiveTab] = useState<FulfillmentStatus>("received");
     const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -27,6 +29,10 @@ export default function AdminOrders() {
 
     useEffect(() => {
         fetchOrders();
+        axios
+            .get<FulfillmentStage[]>(`${API_URL}/admin/fulfillment-stages`, { withCredentials: true })
+            .then(({ data }) => setStages(data))
+            .catch(() => setStagesError(true));
     }, []);
 
     const handleStatusChange = async (orderId: string, status: FulfillmentStatus) => {
@@ -60,7 +66,7 @@ export default function AdminOrders() {
         );
     }
 
-    if (error) {
+    if (error || stagesError) {
         return (
             <Box w="100%" py="lg">
                 <Alert color="red" variant="light">
@@ -79,10 +85,10 @@ export default function AdminOrders() {
             <SegmentedControl
                 mb="lg"
                 value={activeTab}
-                onChange={(val) => setActiveTab(val as FulfillmentStatus)}
-                data={FULFILLMENT_STAGES.map((stage) => ({
-                    value: stage,
-                    label: `${FULFILLMENT_LABELS[stage]} (${orders.filter((o) => o.fulfillment_status === stage).length})`,
+                onChange={(val) => setActiveTab(val)}
+                data={stages.map((stage) => ({
+                    value: stage.key,
+                    label: `${stage.label} (${orders.filter((o) => o.fulfillment_status === stage.key).length})`,
                 }))}
             />
 
@@ -107,6 +113,7 @@ export default function AdminOrders() {
                                 <AdminOrderRow
                                     key={order.id}
                                     order={order}
+                                    stages={stages}
                                     onStatusChange={handleStatusChange}
                                     updating={updatingId === order.id}
                                 />

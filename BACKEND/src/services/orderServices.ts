@@ -166,7 +166,12 @@ export const orderServices = {
 
   listAllForAdmin: () => ordersRepository.listAll(),
 
+  listStages: () => ordersRepository.listStages(),
+
   updateFulfillment: async (orderId: string, status: string) => {
+    const stages = await ordersRepository.listStages();
+    if (!stages.some((s) => s.key === status)) throw new OrderError("Unknown stage", 400);
+
     const order = await ordersRepository.updateFulfillment(orderId, status);
     if (!order) throw new OrderError("Order not found", 404);
     return order;

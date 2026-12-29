@@ -30,6 +30,7 @@ export default function Dashboard() {
 
         Promise.all([
             axios.get<Product[]>(`${API_URL}/products`, {
+                params: { limit: 100 },
                 signal: controller.signal,
             }),
             axios.get<Category[]>(`${API_URL}/categories`, {

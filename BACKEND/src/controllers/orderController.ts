@@ -60,6 +60,9 @@ export const handleOrderError = (error: Error, c: Context) => {
 export const getAllOrdersForAdmin = async (c: OrderContext) =>
   c.json(await orderServices.listAllForAdmin(), 200);
 
+export const getFulfillmentStages = async (c: OrderContext) =>
+  c.json(await orderServices.listStages(), 200);
+
 export const updateOrderFulfillment = async (c: OrderContext) => {
   const id = orderIdSchema.safeParse(c.req.param("id"));
   if (!id.success) return invalid(c, id.error);

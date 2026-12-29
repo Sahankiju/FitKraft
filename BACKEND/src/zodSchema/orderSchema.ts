@@ -10,9 +10,10 @@ export const orderIdSchema = z.string().uuid().transform((v) => v.toLowerCase())
 export const FULFILLMENT_STAGES = ["received", "in_progress", "ready", "out_for_delivery", "delivered"] as const;
 
 export const updateFulfillmentSchema = z.object({
-  fulfillment_status: z.enum(FULFILLMENT_STAGES),
+  fulfillment_status: z.string().min(1).max(32),
 });
 
 export type UpdateFulfillment = z.infer<typeof updateFulfillmentSchema>;
 
 export type CreateOrder = z.infer<typeof createOrderSchema>;
+

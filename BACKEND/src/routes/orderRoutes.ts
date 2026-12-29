@@ -10,6 +10,7 @@ import {
   verifyOrder,
   getAllOrdersForAdmin,
   updateOrderFulfillment,
+  getFulfillmentStages,
 } from "../controllers/orderController";
 import { requireAuth, type AuthEnv } from "../middlewares/requireAuth";
 
@@ -29,5 +30,6 @@ orderRoutes.get("/payments/khalti/callback", khaltiCallback);
 import { adminOnly } from "../middlewares/admin";
 orderRoutes.get("/admin/orders", adminOnly, getAllOrdersForAdmin);
 orderRoutes.patch("/admin/orders/:id/fulfillment", adminOnly, updateOrderFulfillment);
+orderRoutes.get("/admin/fulfillment-stages", adminOnly, getFulfillmentStages);
 
 export default orderRoutes;

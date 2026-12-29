@@ -15,6 +15,8 @@ import AboutUs from "../about/aboutUs";
 import HeroSection from "../../components/site/heroSection";
 import BestSeller from "../../components/categories/bestSeller";
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
+
 export default function HomePage() {
   const isMd = useMediaQuery("(min-width: 768px)");
     useEffect(() => {
@@ -60,8 +62,8 @@ export default function HomePage() {
                   Featured Products
                 </Title>
 
-                <Anchor href="" underline="always" size={isMd ? "md" : "10px"}>
-                  See All
+                <Anchor component={Link} to="/product" underline="always" size={isMd ? "md" : "10px"}>
+                    See All
                 </Anchor>
               </Group>
 
