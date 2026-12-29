@@ -3,7 +3,7 @@ import { emailOTPClient } from "better-auth/client/plugins"
 import { adminClient } from "better-auth/client/plugins"
 
 export const authClient = createAuthClient({
-    baseURL: "http://localhost:8000",
+    baseURL: import.meta.env.VITE_API_URL,
     plugins: [
         emailOTPClient(),
         adminClient(),
