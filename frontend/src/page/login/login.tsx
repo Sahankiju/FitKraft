@@ -25,7 +25,7 @@ export default function SignIn() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "https://fit-kraft.vercel.app/home",
+        callbackURL: import.meta.env.VITE_CALLBACK_URL || "https://fit-kraft.vercel.app/home",
       });
 
       if (error) {

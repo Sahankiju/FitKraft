@@ -27,7 +27,7 @@ export default function SignUp() {
   const registerWithGoogle = async () => {
     await authClient.signIn.social({
       provider: "google",
-      callbackURL: "https://fit-kraft.vercel.app/home",
+      callbackURL: import.meta.env.CALLBACK_URL || "https://fit-kraft.vercel.app/home",
     });
   };
 
