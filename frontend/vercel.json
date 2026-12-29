@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/auth/:path*", "destination": "https://fitkraft-1.onrender.com/api/auth/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
