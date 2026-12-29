@@ -30,6 +30,7 @@ import CheckoutPage from "../page/checkout/checkoutPage";
 import OrderDetailPage from "../page/orders/orderDetailPage";
 import OrdersPage from "../page/orders/orderPage";
 import { homePageLoader } from "../page/home/homePage.Loader";
+import AdminOrders from "../page/admin/adminOrders";
 
 function HydrateFallback() {
   return <div>Loading...</div>;
@@ -135,6 +136,10 @@ export const router = createBrowserRouter([
                     element: <AdminProductAdd />,
                   },
                 ],
+              },
+              {
+                path: "orders",
+                element: <AdminOrders />,
               },
             ],
           },
