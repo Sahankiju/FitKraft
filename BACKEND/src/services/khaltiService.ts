@@ -11,7 +11,10 @@ const post = async (path: string, body: unknown) => {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   });
-  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  const text = await res.text();
+console.log("Khalti raw:", res.url, res.status, text.slice(0, 500));
+let data: Record<string, unknown> | null = null;
+try { data = JSON.parse(text); } catch {}
   return { res, data };
 };
 
