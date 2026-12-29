@@ -81,7 +81,7 @@ export function Navbar() {
           <Group visibleFrom="sm">
             {!isPending &&(
               user? (
-                <Anchor href="#">Cart</Anchor>
+                <Anchor href="/cart">Cart</Anchor>
               ):(
                 <Anchor component={Link} to="/register" fw={600}>
                   Sign In
@@ -156,7 +156,7 @@ export function Navbar() {
           <Group justify="center" grow pb="xl" px="md">
             {!isPending &&(
               user? (
-                <Anchor href="#">Cart</Anchor>
+                <Anchor href="/cart">Cart</Anchor>
               ):(
                 <Anchor component={Link} to="/register" fw={600}>
                   Sign In

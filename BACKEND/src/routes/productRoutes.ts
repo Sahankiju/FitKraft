@@ -7,6 +7,7 @@ import {
     getProducts,
     removeProductImage,
     updateProduct,
+    setThumbnail
 } from "../controllers/productController";
 
 const productRoutes = new Hono();
@@ -18,5 +19,6 @@ productRoutes.patch("/products/:id", updateProduct);
 productRoutes.delete("/products/:id", deleteProduct);
 productRoutes.post("/products/:id/images", addProductImages);
 productRoutes.delete("/products/:id/images/:imageId", removeProductImage);
+productRoutes.patch("/products/:id/images/:imageId/thumbnail", setThumbnail);
 
 export default productRoutes;

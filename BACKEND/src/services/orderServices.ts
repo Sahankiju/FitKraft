@@ -5,7 +5,7 @@ import { khaltiService } from "./khaltiService";
 
 // IMPORTANT: Khalti needs paisa. Keep 1 if your prices are stored in paisa,
 // change to 100 if they are stored in rupees.
-const PAISA_PER_PRICE_UNIT = 1;
+const PAISA_PER_PRICE_UNIT = 100;
 const KHALTI_MIN_PAISA = 1000;
 
 export class OrderError extends Error {

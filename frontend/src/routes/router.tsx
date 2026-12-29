@@ -24,6 +24,11 @@ import Dashboard from "../components/admin/adminDashboard";
 import AdminProduct from "../page/admin/adminProduct";
 import AdminProductAdd from "../components/admin/adminProductAdd"
 import AdminCategoryAdd from "../components/admin/adminCategoryAdd"
+import CartPage from "../page/cart/cartPage";
+import CheckoutPage from "../page/checkout/checkoutPage";
+import OrderDetailPage from "../page/orders/orderDetailPage";
+import OrdersPage from "../page/orders/orderPage";
+
 function HydrateFallback() {
   return <div>Loading...</div>;
 }
@@ -76,6 +81,12 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      { path: "/cart", element: <RootLayout />, children: [{ index: true, element: <CartPage /> }] },
+      { path: "/checkout", element: <RootLayout />, children: [{ index: true, element: <CheckoutPage /> }] },
+      { path: "/orders", element: <RootLayout />, children: [
+          { index: true, element: <OrdersPage /> },
+          { path: ":id", element: <OrderDetailPage /> },
+      ] },
       {
         path: "/admin",
         element: <AdminRoute />,

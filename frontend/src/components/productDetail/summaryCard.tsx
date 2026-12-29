@@ -26,6 +26,7 @@ type Props = {
     profileId: string | null;
     onProfile: (id: string) => void;
     onAdd: () => void;
+    adding?: boolean;
 };
 
 const npr = (amount: number) =>
@@ -40,6 +41,7 @@ export default function SummaryCard({
     profileId,
     onProfile,
     onAdd,
+    adding = false,
 }: Props) {
 
     const formatHeight = (inches?: number) =>
@@ -129,6 +131,8 @@ export default function SummaryCard({
                     fullWidth
                     size="md"
                     onClick={onAdd}
+                    loading={adding}
+                    disabled={adding}
                 >
                     Add to cart
                 </Button>

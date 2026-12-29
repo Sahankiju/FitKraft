@@ -9,6 +9,7 @@ import { auth } from './utils/auth';
 import customisationRoutes from "./routes/customisationRoutes";
 import measurementRoutes from "./routes/measurementRoutes";
 import cartRoutes from './routes/cartRoutes';
+import orderRoutes from './routes/orderRoutes';
 
 
 
@@ -42,6 +43,7 @@ app.route('/api/v1', categoryRoutes);
 app.route("/api/v1", customisationRoutes);
 app.route("/api/v1", measurementRoutes);
 app.route("/api/v1", cartRoutes);
+app.route("/api/v1", orderRoutes);
 
 
 export default app;

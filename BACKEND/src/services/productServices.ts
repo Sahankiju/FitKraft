@@ -168,4 +168,13 @@ export const productServices = {
 
         return true;
     },
+    setThumbnail: async (productId: string, imageId: string) => {
+        const existing = await productRepository.getProductById(productId);
+        if (!existing) return null;
+
+        const image = existing.images.find((img) => img.id === imageId);
+        if (!image) return undefined; // signals "image not found" vs "product not found"
+
+        return productRepository.updateProduct(productId, { thumbnail: image.image_url });
+    },
 };

@@ -6,11 +6,12 @@ import {
     Badge,
     ScrollArea,
     Box,
+    Alert,
 } from "@mantine/core";
 
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useLoaderData } from "react-router-dom";
+import { useLoaderData, useNavigate } from "react-router-dom";
 
 import CustomizeCard from "../../components/productDetail/customizeCard";
 import Gallery from "../../components/productDetail/gallery";
@@ -32,6 +33,8 @@ export default function ProductDetail() {
 }
 
 function Detail({ product, groups }: ProductDetailData) {
+    const navigate = useNavigate();
+
     // The first option of every group is selected by default
     const [selected, setSelected] = useState<Record<string, string>>(() =>
         Object.fromEntries(
@@ -46,6 +49,10 @@ function Detail({ product, groups }: ProductDetailData) {
     // Measurement profiles
     const [profiles, setProfiles] = useState<MeasurementProfile[]>([]);
     const [profileId, setProfileId] = useState<string | null>(null);
+
+    // Add-to-cart state
+    const [addingToCart, setAddingToCart] = useState(false);
+    const [cartError, setCartError] = useState<string | null>(null);
 
     useEffect(() => {
         axios
@@ -83,15 +90,39 @@ function Detail({ product, groups }: ProductDetailData) {
 
     const total = product.price + extras.reduce((sum, line) => sum + line.amount, 0);
 
-    const handleAddToCart = () => {
-        console.log({
-            productId: product.id,
-            name: product.name,
-            unitPrice: total,
-            selections: selected,
-            notes: notes.trim(),
-            profileId,
-        });
+    const handleAddToCart = async () => {
+        setCartError(null);
+        setAddingToCart(true);
+
+        // `selected` is { groupId: optionId } (single choice per group), but
+        // the backend expects { groupId: optionId[] } — wrap each in an array.
+        const selected_customisation = Object.fromEntries(
+            Object.entries(selected).map(([groupId, optionId]) => [groupId, [optionId]])
+        );
+
+        try {
+            await axios.post(
+                `${import.meta.env.VITE_API_URL}/api/v1/cart/items`,
+                {
+                    product_id: product.id,
+                    quantity: 1,
+                    selected_customisation,
+                    measurement_profile_id: profileId,
+                    note: notes.trim() || undefined,
+                },
+                { withCredentials: true }
+            );
+        } catch (err) {
+            if (axios.isAxiosError(err) && err.response?.status === 400) {
+                setCartError(err.response.data?.message ?? "Could not add this item to your cart.");
+            } else if (axios.isAxiosError(err) && err.response?.status === 401) {
+                navigate("/login");
+            } else {
+                setCartError("Something went wrong. Please try again.");
+            }
+        } finally {
+            setAddingToCart(false);
+        }
     };
 
     return (
@@ -132,6 +163,12 @@ function Detail({ product, groups }: ProductDetailData) {
                             onNotes={setNotes}
                         />
 
+                        {cartError && (
+                            <Alert color="red" variant="light">
+                                {cartError}
+                            </Alert>
+                        )}
+
                         <SummaryCard
                             total={total}
                             basePrice={product.price}
@@ -141,6 +178,7 @@ function Detail({ product, groups }: ProductDetailData) {
                             profileId={profileId}
                             onProfile={setProfileId}
                             onAdd={handleAddToCart}
+                            adding={addingToCart}
                         />
                     </Stack>
                 </ScrollArea>

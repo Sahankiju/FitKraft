@@ -126,3 +126,15 @@ export const removeProductImage = async (c: Context) => {
 
     return c.body(null, 204);
 };
+
+export const setThumbnail = async (c: Context) => {
+    const id = getUuidParam(c, "id");
+    const imageId = getUuidParam(c, "imageId");
+    if (!id || !imageId) return c.json({ message: "Invalid ID" }, 400);
+
+    const result = await productServices.setThumbnail(id, imageId);
+    if (result === null) return c.json({ message: "Product not found" }, 404);
+    if (result === undefined) return c.json({ message: "Image not found" }, 404);
+
+    return c.json(result, 200);
+};

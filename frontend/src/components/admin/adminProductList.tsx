@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Fragment } from "react";
 import axios from "axios";
 import { Table, Image, Badge, Button, Group, Center, Text } from "@mantine/core";
 import type { Product } from "../../types/product";
+import { Modal } from "@mantine/core";
+import EditProductModal from "./editProductModal";
 
 type Props = {
     products: Product[];
@@ -45,10 +47,13 @@ function SortableHeader({
 }
 
 export default function AdminProductList({ products }: Props) {
-    const [categories, setCategories] = useState<Category[]>([]);
 
+    const [categories, setCategories] = useState<Category[]>([]);
     const [sortColumn, setSortColumn] = useState<SortColumn | null>(null);
     const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+    const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+    const [deleting, setDeleting] = useState(false);
+    const [editTarget, setEditTarget] = useState<Product | null>(null);
 
     useEffect(() => {
         axios
@@ -72,6 +77,21 @@ export default function AdminProductList({ products }: Props) {
         } else {
             setSortColumn(column);
             setSortDirection("asc");
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
+        try {
+            await axios.delete(`${API_URL}/products/${deleteTarget.id}`);
+            setDeleteTarget(null);
+            window.location.reload(); // simplest refresh; replace with a refetch callback if the parent owns the fetch
+        } catch {
+            // minimal handling — surface a toast/alert here if you have one
+            alert("Failed to delete product.");
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -147,10 +167,10 @@ export default function AdminProductList({ products }: Props) {
             </Table.Td>
             <Table.Td>
                 <Group gap="xs">
-                    <Button size="compact-xs" variant="light" disabled title="Edit coming soon">
+                    <Button size="compact-xs" variant="light" onClick={() => setEditTarget(product)}>
                         Edit
                     </Button>
-                    <Button size="compact-xs" variant="light" color="red" disabled title="Delete coming soon">
+                    <Button size="compact-xs" variant="light" color="red" onClick={() => setDeleteTarget(product)}>
                         Delete
                     </Button>
                 </Group>
@@ -159,51 +179,82 @@ export default function AdminProductList({ products }: Props) {
     );
 
     return (
-        <Table verticalSpacing="sm" highlightOnHover>
-            <Table.Thead>
-                <Table.Tr>
-                    <Table.Th>Image</Table.Th>
-                    <SortableHeader
-                        label="Name"
-                        column="name"
-                        activeColumn={sortColumn}
-                        direction={sortDirection}
-                        onSort={handleSort}
-                    />
-                    <SortableHeader
-                        label="Price"
-                        column="price"
-                        activeColumn={sortColumn}
-                        direction={sortDirection}
-                        onSort={handleSort}
-                    />
-                    <SortableHeader
-                        label="Category"
-                        column="category"
-                        activeColumn={sortColumn}
-                        direction={sortDirection}
-                        onSort={handleSort}
-                    />
-                    <Table.Th>Status</Table.Th>
-                    <Table.Th>Actions</Table.Th>
-                </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-                {clusters
-                    ? clusters.map((group) => (
-                          <>
-                              <Table.Tr key={`group-${group.name}`} style={{ backgroundColor: "var(--bg)" }}>
-                                  <Table.Td colSpan={6}>
-                                      <Text size="sm" fw={700}>
-                                          {group.name}
-                                      </Text>
-                                  </Table.Td>
-                              </Table.Tr>
-                              {group.products.map(renderRow)}
-                          </>
-                      ))
-                    : flatSorted.map(renderRow)}
-            </Table.Tbody>
-        </Table>
+        <>
+            <Table verticalSpacing="sm" highlightOnHover>
+                <Table.Thead>
+                    <Table.Tr>
+                        <Table.Th>Image</Table.Th>
+                        <SortableHeader
+                            label="Name"
+                            column="name"
+                            activeColumn={sortColumn}
+                            direction={sortDirection}
+                            onSort={handleSort}
+                        />
+                        <SortableHeader
+                            label="Price"
+                            column="price"
+                            activeColumn={sortColumn}
+                            direction={sortDirection}
+                            onSort={handleSort}
+                        />
+                        <SortableHeader
+                            label="Category"
+                            column="category"
+                            activeColumn={sortColumn}
+                            direction={sortDirection}
+                            onSort={handleSort}
+                        />
+                        <Table.Th>Status</Table.Th>
+                        <Table.Th>Actions</Table.Th>
+                    </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                    {clusters
+                        ? clusters.map((group) => (
+                            <Fragment key={group.name}>
+                                <Table.Tr style={{ backgroundColor: "var(--bg)" }}>
+                                    <Table.Td colSpan={6}>
+                                        <Text size="sm" fw={700}>
+                                            {group.name}
+                                        </Text>
+                                    </Table.Td>
+                                </Table.Tr>
+                                {group.products.map(renderRow)}
+                            </Fragment>
+                        ))
+                        : flatSorted.map(renderRow)}
+                </Table.Tbody>
+            </Table>
+
+            <Modal
+                opened={deleteTarget !== null}
+                onClose={() => setDeleteTarget(null)}
+                title="Delete product"
+                centered
+            >
+                <Text size="sm">
+                    Are you sure you want to delete "{deleteTarget?.name}"? This cannot be undone.
+                </Text>
+
+                <Group justify="flex-end" mt="lg">
+                    <Button variant="default" onClick={() => setDeleteTarget(null)}>
+                        Cancel
+                    </Button>
+                    <Button color="red" loading={deleting} onClick={handleDelete}>
+                        OK, delete
+                    </Button>
+                </Group>
+            </Modal>
+
+            <EditProductModal
+                product={editTarget}
+                onClose={() => setEditTarget(null)}
+                onSaved={() => {
+                    setEditTarget(null);
+                    window.location.reload();
+                }}
+            />
+        </>
     );
 }

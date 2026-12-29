@@ -9,7 +9,7 @@ import {
   payOrder,
   verifyOrder,
 } from "../controllers/orderController";
-import { requireAuth, type AuthEnv } from "../middleware/requireAuth";
+import { requireAuth, type AuthEnv } from "../middlewares/requireAuth";
 
 const orderRoutes = new Hono<AuthEnv>();
 

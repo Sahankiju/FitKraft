@@ -1,0 +1,221 @@
+import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import {
+    Box,
+    Container,
+    Title,
+    Text,
+    Grid,
+    Stack,
+    Center,
+    Loader,
+    Alert,
+} from "@mantine/core";
+import CartProductCard from "../../components/cart/cartProductCard";
+import CartSummary from "../../components/cart/cartSummary";
+import type { CartResponse } from "../../types/cart";
+import type { MeasurementProfile } from "../../types/measurement";
+
+type CustomisationOption = { id: string; name: string };
+
+const API_URL = `${import.meta.env.VITE_API_URL}/api/v1`;
+
+export default function CartPage() {
+    const navigate = useNavigate();
+
+    const [cart, setCart] = useState<CartResponse | null>(null);
+    const [profiles, setProfiles] = useState<MeasurementProfile[]>([]);
+    const [groupNameById, setGroupNameById] = useState<Map<string, string>>(new Map());
+    const [optionNameById, setOptionNameById] = useState<Map<string, string>>(new Map());
+
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+
+    const fetchCart = async () => {
+        try {
+            const { data } = await axios.get<CartResponse>(`${API_URL}/cart`, { withCredentials: true });
+            setCart(data);
+            setError(false);
+
+            // Collect every customisation group referenced across the cart.
+            const groupIds = new Set<string>();
+            data.items.forEach((item) => {
+                Object.keys(item.selected_customisation ?? {}).forEach((id) => groupIds.add(id));
+            });
+
+            const gMap = new Map<string, string>();
+            const oMap = new Map<string, string>();
+
+            await Promise.all(
+                Array.from(groupIds).map(async (groupId) => {
+                    try {
+                        const [groupRes, optionsRes] = await Promise.all([
+                            axios.get(`${API_URL}/customisation-groups/${groupId}`, { withCredentials: true }),
+                            axios.get(`${API_URL}/customisation-groups/${groupId}/options`, { withCredentials: true }),
+                        ]);
+
+                        const groupBody = groupRes.data;
+                        const optionsBody = optionsRes.data;
+                        console.log(JSON.stringify({ groupBody, optionsBody }, null, 2));
+
+                        // Unwrap common response shapes.
+                        const group = groupBody.data ?? groupBody.group ?? groupBody;
+                        const options = Array.isArray(optionsBody)
+                            ? optionsBody
+                            : optionsBody.data ?? optionsBody.options ?? optionsBody.items;
+
+                        if (group?.name) {
+                            gMap.set(groupId, group.name);
+                        }
+
+                        if (Array.isArray(options)) {
+                            options.forEach((o: CustomisationOption) => oMap.set(o.id, o.name));
+                        } else {
+                            console.error("Unexpected options response:", optionsBody);
+                        }
+                    } catch (err) {
+                        console.error("Customisation lookup failed:", groupId, err);
+                    }
+                })
+            );
+
+            setGroupNameById(gMap);
+            setOptionNameById(oMap);
+        } catch (err) {
+            console.error("Failed to load cart:", err);
+            setError(true);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchCart();
+
+        axios
+            .get<MeasurementProfile[]>(`${API_URL}/measurement-profiles`, { withCredentials: true })
+            .then(({ data }) => setProfiles(data))
+            .catch(() => setProfiles([]));
+    }, []);
+
+    const profileById = useMemo(() => {
+        const map = new Map<string, MeasurementProfile>();
+        profiles.forEach((p) => map.set(p.id, p));
+        return map;
+    }, [profiles]);
+
+    const getProfileLabel = (profileId: string | null) => {
+        if (!profileId) return null;
+        const profile = profileById.get(profileId);
+        if (!profile) return null;
+        const height = profile.measurements.height;
+        return height !== undefined ? `${profile.name} — ${height}" height` : profile.name;
+    };
+
+    const handleQuantityChange = async (itemId: string, quantity: number) => {
+        // Optimistic update so the input feels responsive.
+        setCart((prev) =>
+            prev
+                ? {
+                      ...prev,
+                      items: prev.items.map((i) =>
+                          i.id === itemId
+                              ? { ...i, quantity, line_total: i.unit_price * quantity }
+                              : i
+                      ),
+                  }
+                : prev
+        );
+
+        try {
+            await axios.patch(
+                `${API_URL}/cart/items/${itemId}`,
+                { quantity },
+                { withCredentials: true }
+            );
+            await fetchCart(); // re-sync subtotal/availability from server
+        } catch {
+            await fetchCart(); // roll back to server truth on failure
+        }
+    };
+
+    const handleRemove = async (itemId: string) => {
+        setCart((prev) =>
+            prev ? { ...prev, items: prev.items.filter((i) => i.id !== itemId) } : prev
+        );
+        try {
+            await axios.delete(`${API_URL}/cart/items/${itemId}`, { withCredentials: true });
+            await fetchCart();
+        } catch {
+            await fetchCart();
+        }
+    };
+
+    const handleCheckout = () => {
+        if (!cart || cart.items.some((item) => !item.is_available)) {
+            return;
+        }
+        navigate("/checkout");
+    };;
+
+    if (loading) {
+        return (
+            <Center py="xl">
+                <Loader />
+            </Center>
+        );
+    }
+
+    if (error || !cart) {
+        return (
+            <Container py="xl">
+                <Alert color="red" variant="light">
+                    Failed to load your cart. Please try again.
+                </Alert>
+            </Container>
+        );
+    }
+
+    return (
+        <Box w="85%" py="md" mx="auto">
+            <Title order={2} mb="lg">
+                Shopping cart{" "}
+                <Text span c="dimmed" fw={400}>
+                    ({cart.item_count} items)
+                </Text>
+            </Title>
+
+            {cart.items.length === 0 ? (
+                <Text c="dimmed">Your cart is empty.</Text>
+            ) : (
+                <Grid gap="xl">
+                    <Grid.Col span={{ base: 12, md: 8 }}>
+                        <Stack gap="md">
+                            {cart.items.map((item) => (
+                                <CartProductCard
+                                    key={item.id}
+                                    item={item}
+                                    groupNameById={groupNameById}
+                                    optionNameById={optionNameById}
+                                    profileLabel={getProfileLabel(item.measurement_profile_id)}
+                                    onQuantityChange={handleQuantityChange}
+                                    onRemove={handleRemove}
+                                />
+                            ))}
+                        </Stack>
+                    </Grid.Col>
+
+                    <Grid.Col span={{ base: 12, md: 4 }}>
+                        <CartSummary
+                            subtotal={cart.subtotal}
+                            itemCount={cart.item_count}
+                            onCheckout={handleCheckout}
+                            hasUnavailableItems={cart.items.some((item) => !item.is_available)}
+                        />
+                    </Grid.Col>
+                </Grid>
+            )}
+        </Box>
+    );
+}
