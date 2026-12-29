@@ -7,8 +7,8 @@ export const order_item = pgTable("order_item", {
   order_id: uuid("order_id").notNull()
     .references(() => orders.id, { onDelete: "cascade" }),
   // "restrict": a product that has been ordered cannot be deleted
-  product_id: uuid("product_id").notNull()
-    .references(() => product.id, { onDelete: "restrict" }),
+  product_id: uuid("product_id")
+    .references(() => product.id, { onDelete: "set null" }),
   quantity: integer("quantity").notNull().default(1),
   unit_price: integer("unit_price").notNull(),
   sub_total: integer("sub_total").notNull(),
