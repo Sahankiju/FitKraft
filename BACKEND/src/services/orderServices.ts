@@ -138,4 +138,12 @@ export const orderServices = {
     if (!payment) throw new OrderError("Payment not found", 404);
     return { order_id: payment.order_id, status: await checkPayment(payment) };
   },
+
+  listAllForAdmin: () => ordersRepository.listAll(),
+
+  updateFulfillment: async (orderId: string, status: string) => {
+    const order = await ordersRepository.updateFulfillment(orderId, status);
+    if (!order) throw new OrderError("Order not found", 404);
+    return order;
+  },
 };

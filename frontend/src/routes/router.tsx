@@ -22,12 +22,14 @@ import RouteError from "./routeError";
 
 import Dashboard from "../components/admin/adminDashboard";
 import AdminProduct from "../page/admin/adminProduct";
-import AdminProductAdd from "../components/admin/adminProductAdd"
-import AdminCategoryAdd from "../components/admin/adminCategoryAdd"
+import AdminProductAdd from "../components/admin/adminProductAdd";
+import AdminCategory from "../page/admin/adminCategory";
+import AdminCategoryAdd from "../components/admin/adminCategoryAdd";
 import CartPage from "../page/cart/cartPage";
 import CheckoutPage from "../page/checkout/checkoutPage";
 import OrderDetailPage from "../page/orders/orderDetailPage";
 import OrdersPage from "../page/orders/orderPage";
+import { homePageLoader } from "../page/home/homePage.Loader";
 
 function HydrateFallback() {
   return <div>Loading...</div>;
@@ -44,6 +46,8 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: <HomePage />,
+            loader: homePageLoader,
+            errorElement: <RouteError />,
           },
         ],
       },
@@ -83,10 +87,14 @@ export const router = createBrowserRouter([
       },
       { path: "/cart", element: <RootLayout />, children: [{ index: true, element: <CartPage /> }] },
       { path: "/checkout", element: <RootLayout />, children: [{ index: true, element: <CheckoutPage /> }] },
-      { path: "/orders", element: <RootLayout />, children: [
+      {
+        path: "/orders",
+        element: <RootLayout />,
+        children: [
           { index: true, element: <OrdersPage /> },
           { path: ":id", element: <OrderDetailPage /> },
-      ] },
+        ],
+      },
       {
         path: "/admin",
         element: <AdminRoute />,
@@ -103,8 +111,17 @@ export const router = createBrowserRouter([
                 element: <CustomisationsPage />,
               },
               {
-                path: "categories/add",
-                element: <AdminCategoryAdd />,
+                path: "categories",
+                children: [
+                  {
+                    index: true,
+                    element: <AdminCategory />,
+                  },
+                  {
+                    path: "add",
+                    element: <AdminCategoryAdd />,
+                  },
+                ],
               },
               {
                 path: "products",

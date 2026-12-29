@@ -50,6 +50,13 @@
       "when": 1794751040761,
       "tag": "0006_lively_preak",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798530886015,
+      "tag": "0007_glamorous_rhino",
+      "breakpoints": true
     }
   ]
 }

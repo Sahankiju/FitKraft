@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { z } from "zod";
 
-import type { AuthEnv } from "../middleware/requireAuth";
+import type { AuthEnv } from "../middlewares/requireAuth";
 import { OrderError, orderServices } from "../services/orderServices";
 import { createOrderSchema, orderIdSchema } from "../zodSchema/orderSchema";
 
@@ -56,4 +56,17 @@ export const handleOrderError = (error: Error, c: Context) => {
   }
   console.error(error);
   return c.json({ message: "Internal server error" }, 500);
+};
+
+export const getAllOrdersForAdmin = async (c: OrderContext) =>
+  c.json(await orderServices.listAllForAdmin(), 200);
+
+export const updateOrderFulfillment = async (c: OrderContext) => {
+  const id = orderIdSchema.safeParse(c.req.param("id"));
+  if (!id.success) return invalid(c, id.error);
+
+  const body = updateFulfillmentSchema.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) return invalid(c, body.error);
+
+  return c.json(await orderServices.updateFulfillment(id.data, body.data.fulfillment_status), 200);
 };

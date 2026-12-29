@@ -11,8 +11,6 @@ import {
     Box,
 } from "@mantine/core";
 
-import type { Product } from "../../types/product";
-
 import ProductCard from "../../components/product/productCard";
 import ProductFilter from "../../components/product/productFilter";
 import ProductSort, {
@@ -20,13 +18,13 @@ import ProductSort, {
     type SortOption,
 } from "../../components/product/productSort";
 import { filterProducts } from "./productFilters";
+import type { productPageLoader } from "./productPage.Loader";
 import classes from "./productPage.module.css";
-import { categories } from "../../data/categories";
 
-export {productPageLoader} from "./productPage.Loader"
+export { productPageLoader } from "./productPage.Loader";
 
 export default function ProductPage() {
-    const products = useLoaderData() as Product[];
+    const { products, categories } = useLoaderData<typeof productPageLoader>();
     const [searchParams] = useSearchParams();
 
     // Filter states
