@@ -1,47 +1,49 @@
-import { useState, useEffect } from "react";
-import axios from 'axios';
 import { SimpleGrid, Card, Text, Image, UnstyledButton } from "@mantine/core";
-import type { Product } from "../../types/product.ts";
+import { useLoaderData, useNavigate } from "react-router-dom";
+import type { homePageLoader } from "../../page/home/homePage.Loader";
 import classes from "./categories.module.css";
-import { useNavigate } from "react-router-dom";
+
+const MAX_PRODUCTS = 6; // 2 rows x 3 columns
 
 export default function BestSeller() {
-
-    const [bestSellers, setBestSellers] = useState<Product[]>([]);
     const navigate = useNavigate();
-    const selectFeatured = () => {
-        navigate(`/product?sort=featured`);
-    };
+    const { bestSellers } = useLoaderData<typeof homePageLoader>();
 
-    useEffect(() => {
-        const fetchBestSellers = async () => {
-            try {
-                const response = await axios.get<Product[]>(`${import.meta.env.VITE_API_URL}/api/v1/products?featured=true&limit=3`);
-                const data = response.data;
-                setBestSellers(data);
-            } catch (error) {
-                console.error('Error fetching best sellers:', error);
-            }
-        };
-
-        fetchBestSellers();
-    }, []);
+    if (bestSellers.length === 0) {
+        return <Text c="dimmed" mt="md">No featured products yet.</Text>;
+    }
 
     return (
-        <div>
-            <SimpleGrid cols={3} spacing="md" mt={{ base: 10, md: 20 }}>
-                {bestSellers.map((product) => (
-                    <UnstyledButton  className={classes.product} onClick={selectFeatured}>
-                        <Card key={product.id} className={classes.productCard}>
-                            <Card.Section className={classes.productImg}>
-                                <Image src={product.thumbnail} alt={product.name} />
-                            </Card.Section>
-                            <Text className={classes.productName}>{product.name}</Text>
-                            <Text className={classes.productPrice}>NPR {product.price.toLocaleString("en-IN")}</Text>
-                        </Card>
-                    </UnstyledButton>
-                ))}
-            </SimpleGrid>
-        </div>
+        <SimpleGrid cols={3} spacing="md" w="100%" mt={{ base: 10, md: 20 }}>
+            {bestSellers.slice(0, MAX_PRODUCTS).map((product) => (
+                <UnstyledButton
+                    key={product.id}
+                    className={classes.product}
+                    w="100%"
+                    maw="100%"
+                    miw={0}
+                    onClick={() => navigate("/product?sort=featured")}
+                >
+                    <Card radius="md" className={classes.productCard} w="100%" h="100%">
+                        <Card.Section className={classes.productImg}>
+                            <Image
+                                src={product.thumbnail || undefined}
+                                alt={product.name}
+                                w="100%"
+                                h={{ base: 120, md: 260 }}
+                                fit="cover"
+                                fallbackSrc="https://placehold.co/300x300?text=No+Image"
+                            />
+                        </Card.Section>
+                        <Text className={classes.productName} truncate>
+                            {product.name}
+                        </Text>
+                        <Text className={classes.productPrice}>
+                            NPR {product.price.toLocaleString("en-IN")}
+                        </Text>
+                    </Card>
+                </UnstyledButton>
+            ))}
+        </SimpleGrid>
     );
 }

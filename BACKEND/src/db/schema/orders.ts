@@ -14,5 +14,6 @@ export const orders = pgTable(
     payment_method: varchar("payment_method", { length: 256 }).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    fulfillment_status: varchar("fulfillment_status", { length: 32 }).notNull().default("received"),
   }
 );

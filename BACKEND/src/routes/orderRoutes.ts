@@ -8,6 +8,8 @@ import {
   khaltiCallback,
   payOrder,
   verifyOrder,
+  getAllOrdersForAdmin,
+  updateOrderFulfillment,
 } from "../controllers/orderController";
 import { requireAuth, type AuthEnv } from "../middlewares/requireAuth";
 
@@ -24,5 +26,8 @@ orderRoutes.post("/orders/:id/verify", verifyOrder);
 
 // No login here: nothing is trusted until Khalti's lookup confirms it.
 orderRoutes.get("/payments/khalti/callback", khaltiCallback);
+import { adminOnly } from "../middlewares/admin";
+orderRoutes.get("/admin/orders", adminOnly, getAllOrdersForAdmin);
+orderRoutes.patch("/admin/orders/:id/fulfillment", adminOnly, updateOrderFulfillment);
 
 export default orderRoutes;

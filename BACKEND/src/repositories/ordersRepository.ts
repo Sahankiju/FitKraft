@@ -78,6 +78,17 @@ export const ordersRepository = {
       .where(eq(orders.user_id, userId))
       .orderBy(desc(orders.createdAt)),
 
+  listAll: () =>
+    db.select().from(orders).orderBy(desc(orders.createdAt)),
+
+  updateFulfillment: async (orderId: string, status: string) => {
+    const [row] = await db.update(orders)
+      .set({ fulfillment_status: status, updatedAt: new Date() })
+      .where(eq(orders.id, orderId))
+      .returning();
+    return row ?? null;
+  },
+
   findById: async (orderId: string) => {
     const [row] = await db.select().from(orders).where(eq(orders.id, orderId));
     return row ?? null;

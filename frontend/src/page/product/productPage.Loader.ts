@@ -2,15 +2,28 @@ import axios from "axios";
 import type { LoaderFunctionArgs } from "react-router-dom";
 import type { Product } from "../../types/product";
 
-export async function productPageLoader({ request }: LoaderFunctionArgs) {
-    try {
-        const response = await axios.get<Product[]>(
-            `${import.meta.env.VITE_API_URL}/api/v1/products`,
-            { signal: request.signal }
-        );
+export type Category = {
+    id: string;
+    name: string;
+    image_url: string | null;
+};
 
-        return response.data;
-    } catch (err) {
-        throw new Response("Failed to load products", { status: 500 });
-    }
+const API_URL = `${import.meta.env.VITE_API_URL}/api/v1`;
+
+export async function productPageLoader({ request }: LoaderFunctionArgs) {
+    const [products, categories] = await Promise.all([
+        axios
+            .get<Product[]>(`${API_URL}/products?limit=100`, { signal: request.signal })
+            .then(({ data }) => data)
+            .catch(() => {
+                throw new Response("Failed to load products", { status: 500 });
+            }),
+        axios
+            .get<Category[]>(`${API_URL}/categories`, { signal: request.signal })
+            .then(({ data }) => data)
+            // The page still works without the category filter
+            .catch(() => [] as Category[]),
+    ]);
+
+    return { products, categories };
 }
