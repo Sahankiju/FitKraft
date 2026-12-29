@@ -123,10 +123,18 @@ export const productServices = {
         const existing = await productRepository.getProductById(productId);
         if (!existing) return false;
 
-        // Database first, so a failure never leaves a product pointing at missing files
-        await productRepository.deleteProduct(productId);
-        await destroyImages(existing.images.map((image) => image.public_id));
+        try {
+            await productRepository.deleteProduct(productId);
+        } catch (error: any) {
+            const code = error?.cause?.code ?? error?.code;
+            if (code !== "23001" && code !== "23503") throw error;
 
+            // Used in an order: hide it and keep its images
+            await productRepository.updateProduct(productId, { is_active: false });
+            return true;
+        }
+
+        await destroyImages(existing.images.map((image) => image.public_id));
         return true;
     },
 
