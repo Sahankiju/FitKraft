@@ -4,6 +4,8 @@ import RootLayout from "../layouts/rootLayouts";
 import AdminLayout from "../layouts/adminRootLayout";
 
 import HomePage from "../page/home/homePage";
+import AboutPage from "../page/about/aboutPage";
+import ContactPage from "../page/contact/contactPage";
 import SignIn from "../page/login/login";
 import Register from "../page/register/register";
 import VerifyEmail from "../page/verifications/verifyEmail";
@@ -16,6 +18,7 @@ import MeasurementPage from "../page/measurement/measurementPage";
 import { measurementLoader } from "../page/measurement/measurement.Loader";
 import CustomisationsPage from "../page/Customisations/CustomisationsPage";
 import ProfilePage from "../page/profile/profilePage";
+
 
 import AdminRoute from "./adminRoute";
 import RouteError from "./routeError";
@@ -51,6 +54,26 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      {
+  path: "/about",
+  element: <RootLayout />,
+  children: [
+    {
+      index: true,
+      element: <AboutPage />,
+    },
+  ],
+},
+{
+  path: "/contact",
+  element: <RootLayout />,
+  children: [
+    {
+      index: true,
+      element: <ContactPage />,
+    },
+  ],
+},
       {
         path: "/profile",
         element: <ProfilePage />,

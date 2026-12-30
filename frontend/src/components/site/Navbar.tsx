@@ -1,4 +1,5 @@
-import { AppShell, Stack, Group, Text, Breadcrumbs, Burger,Anchor,
+
+import { AppShell, Stack, Group, Text, Breadcrumbs, Burger, Anchor,
   Divider,
   Drawer,
   ScrollArea,
@@ -7,6 +8,7 @@ import { useLocation, Link } from "react-router-dom";
 import { useDisclosure } from '@mantine/hooks';
 import classes from "./Navbar.module.css"
 import { authClient } from "../../lib/auth-client";
+
 
 export function Navbar() {
 
@@ -32,7 +34,22 @@ export function Navbar() {
       </Anchor>
     );
   });
+
   const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] = useDisclosure(false);
+
+  // Navigate to homepage section
+  const scrollToSection = (section: string) => {
+    if (location.pathname === "/home") {
+      document.getElementById(section)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    } else {
+      sessionStorage.setItem("scrollToSection", section);
+    }
+
+    closeDrawer();
+  };
 
   return (
     <AppShell.Header bg="var(--bg)" w="100%">
@@ -74,8 +91,26 @@ export function Navbar() {
             >
               How it Works
             </Anchor>
-            <Anchor className={classes.hover} component={Link} to="/home" >About</Anchor>
-            <Anchor className={classes.hover} component={Link} to="/home" >Contact</Anchor>
+
+            {/* About */}
+            <Anchor
+              className={classes.hover}
+              component={Link}
+              to="/home"
+              onClick={() => scrollToSection("about")}
+            >
+              About
+            </Anchor>
+
+            {/* Contact */}
+            <Anchor
+              className={classes.hover}
+              component={Link}
+              to="/home"
+              onClick={() => scrollToSection("contact")}
+            >
+              Contact
+            </Anchor>
           </Group>
 
           <Group visibleFrom="sm">
@@ -105,6 +140,7 @@ export function Navbar() {
               )
             )}
           </Group>
+
           <Burger
             opened={drawerOpened}
             onClick={toggleDrawer}
@@ -112,11 +148,14 @@ export function Navbar() {
             aria-label="Toggle navigation"
           />
         </Group>
+
         <Divider />
+
         <Breadcrumbs separator="/" separatorMargin="5px" h={{ base: "15px", md: "20px" }} mx="auto" w="85%">
           {items}
         </Breadcrumbs>
       </Stack>
+
       <Drawer
         opened={drawerOpened}
         onClose={closeDrawer}
@@ -128,29 +167,58 @@ export function Navbar() {
       >
         <ScrollArea h="calc(100vh - 80px)" mx="-md" px="md">
           <Divider my="sm" />
-            <Anchor className={classes.hover} component={Link} to="/home" display="block">Home</Anchor>
-            <Anchor className={classes.hover} component={Link} to="/home" display="block">Categories</Anchor>
-            <Anchor
-              className={classes.hover}
-              component={Link}
-              to="/home"
-              display="block"
-              onClick={(event) => {
-                if (window.location.pathname === "/home") {
-                  event.preventDefault();
 
-                  document.getElementById("howitworks")?.scrollIntoView({
-                    behavior: "smooth",
-                  });
-                } else {
-                  sessionStorage.setItem("scrollToHowItWorks", "true");
-                }
-              }}
-            >
-              How it Works
-            </Anchor>
-            <Anchor className={classes.hover} component={Link} to="/home" display="block">About</Anchor>
-            <Anchor className={classes.hover} component={Link} to="/home" display="block">Contact</Anchor>
+          <Anchor className={classes.hover} component={Link} to="/home" display="block">
+            Home
+          </Anchor>
+
+          <Anchor className={classes.hover} component={Link} to="/home" display="block">
+            Categories
+          </Anchor>
+
+          <Anchor
+            className={classes.hover}
+            component={Link}
+            to="/home"
+            display="block"
+            onClick={(event) => {
+              if (window.location.pathname === "/home") {
+                event.preventDefault();
+
+                document.getElementById("howitworks")?.scrollIntoView({
+                  behavior: "smooth",
+                });
+              } else {
+                sessionStorage.setItem("scrollToHowItWorks", "true");
+              }
+              closeDrawer();
+            }}
+          >
+            How it Works
+          </Anchor>
+
+          {/* About */}
+          <Anchor
+            className={classes.hover}
+            component={Link}
+            to="/home"
+            display="block"
+            onClick={() => scrollToSection("about")}
+          >
+            About
+          </Anchor>
+
+          {/* Contact */}
+          <Anchor
+            className={classes.hover}
+            component={Link}
+            to="/home"
+            display="block"
+            onClick={() => scrollToSection("contact")}
+          >
+            Contact
+          </Anchor>
+
           <Divider my="sm" />
 
           <Group justify="center" grow pb="xl" px="md">
