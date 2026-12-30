@@ -1,154 +1,103 @@
 .content {
-  min-height: 300px;
-  width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-
-  @media (max-width: 768px) {
-    min-height: 150px;
-  }
-}
-
-.eyebrow {
-  font-size: 14px;
-  letter-spacing: 1px;
-
-  @media (max-width: 768px) {
-    font-size: 10px;
-  }
+  gap: 24px;
+  width: 100%;
+  padding: 32px 0;
+  scroll-margin-top: 70px;
 }
 
 .title {
-  font-size: 30px;
-  font-weight: 700;
-  font-family: Georgia, serif;
-
-  @media (max-width: 768px) {
-    font-size: 20px;
-    font-weight: 600;
-  }
+  font-size: clamp(20px, 4vw, 30px);
+  text-align: center;
 }
 
+/* Phone: stacked cards */
 .steps {
-  width: 100%;
-  margin-top: 50px;
   display: flex;
-  flex-wrap: nowrap;
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-    margin-top: 20px;
-    flex-wrap:wrap;
-    gap: 10px;
-  }
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.stepWrapper {
-  @media (min-width: 768px){
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    text-align: center;
-  }
-  @media (max-width: 768px) {
-    width: 95vw;
-    height: 40px;
-    border: 1px solid;
-    border-radius: 10px;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    
-  }
-}
-/*num*/
 .step {
-  @media (min-width: 768px) {
-    width: 70px;
-    height: 70px;
-    margin: 0 auto;
-  }
-  border: 2px solid;
-  border-radius: 50%;
-
   display: flex;
   align-items: center;
-  justify-content: center;
-
-  @media (max-width: 768px) {
-    width: 30px;
-    height: 30px;
-    border: 1px solid;
-    margin-left: 5px;
-  }
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 
 .number {
-  font-size: 20px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--brand);
+  border-radius: 50%;
+  color: var(--brand);
+  font-size: 14px;
   font-weight: 700;
-
-  @media (max-width: 768px) {
-    font-size: 8px;
-    font-weight: 400;
-  }
-}
-
-.stepText {
-  @media (max-width: 768px) {
-    display: flex;
-    flex-direction: column;
-    margin-left: 10px;
-    line-height: 1.5;
-  }
 }
 
 .stepTitle {
-  margin-top: 18px;
   font-size: 14px;
   font-weight: 600;
-
-  @media (max-width: 768px) {
-    margin-top: 0;
-    font-size: 12px;
-    font-weight: 300;
-  }
 }
 
 .description {
-  margin-top: 6px;
   font-size: 12px;
+}
 
-  @media (max-width: 768px) {
-    margin-top: 0px;
-    font-size: 10px;
+/* Tablet and laptop: horizontal timeline */
+@media (min-width: 48em) {
+  .content {
+    padding: 48px 0;
+    gap: 40px;
+  }
+
+  .steps {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .step {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    text-align: center;
+    padding: 0 8px;
+    background: transparent;
+    border: 0;
+  }
+
+  .number {
+    width: 64px;
+    height: 64px;
+    border-width: 2px;
+    font-size: 18px;
+  }
+
+  .step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 32px;
+    left: calc(50% + 40px);
+    width: calc(100% - 80px);
+    border-top: 1px solid var(--line);
   }
 }
 
-.line {
-  display: none;
-
-  @media (min-width: 768px) {
-    display: block;
-    position: absolute;
-
-    top: 35px;
-    left: calc(50% + 35px);
-    width: calc(100% - 70px);
-
-    border-top: 1px solid;
-  }
-}
-
-.arrow {
-  display: none;
-
-  @media (min-width: 768px) {
-    display: block;
-    position: absolute;
-    right: 50%;
-    top: 0px;
-
-    font-size: 12px;
+@media (min-width: 62em) {
+  .content {
+    scroll-margin-top: 105px;
   }
 }

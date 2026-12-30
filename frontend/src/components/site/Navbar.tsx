@@ -1,266 +1,146 @@
-import { AppShell, Stack, Group, Text, Breadcrumbs, Burger, Anchor,
-  Divider,
-  Drawer,
-  ScrollArea,
-  Avatar } from "@mantine/core";
+import { AppShell, Stack, Group, Text, Breadcrumbs, Burger, Anchor, Divider, Drawer, Avatar } from "@mantine/core";
 import { useLocation, Link } from "react-router-dom";
-import { useDisclosure } from '@mantine/hooks';
-import classes from "./Navbar.module.css"
+import { useDisclosure } from "@mantine/hooks";
+import type { MouseEvent } from "react";
 import { authClient } from "../../lib/auth-client";
+import classes from "./Navbar.module.css";
 
+function Logo() {
+  return (
+    <Text component="span" ff="var(--display)" c="var(--ink)" fw={700} fz={{ base: 20, md: 30 }} lh={1.2}>
+      FitKraft
+    </Text>
+  );
+}
 
 export function Navbar() {
-
   const { data: session, isPending } = authClient.useSession();
-
   const user = session?.user;
   const isAdmin = user?.role === "admin";
-
   const location = useLocation();
+  const [opened, { toggle, close }] = useDisclosure(false);
 
-  const pathNames = location.pathname.split("/").filter(crumb => crumb !== '');
-
-  const items = pathNames.map((path, index) => {
+  const pathNames = location.pathname.split("/").filter(Boolean);
+  const crumbs = pathNames.map((path, index) => {
     const href = "/" + pathNames.slice(0, index + 1).join("/");
-
-    const title = path
-      .split("-")
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
-
+    const title = path.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
     return (
-      <Anchor href={href} key={href} size="12px">
+      <Anchor component={Link} to={href} key={href} fz={12} c="var(--muted)">
         {title}
       </Anchor>
     );
   });
 
-  const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] = useDisclosure(false);
+  const goToHowItWorks = (event: MouseEvent) => {
+    if (location.pathname === "/home") {
+      event.preventDefault();
+      document.getElementById("howitworks")?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      sessionStorage.setItem("scrollToHowItWorks", "true");
+    }
+  };
 
-  // Navigate to homepage section
   const scrollToSection = (section: string) => {
     if (location.pathname === "/home") {
-      document.getElementById(section)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
       sessionStorage.setItem("scrollToSection", section);
     }
+  };
 
-    closeDrawer();
+  const links = [
+    { label: "Home", to: "/home" },
+    { label: "Product", to: "/product" },
+    { label: "How it Works", to: "/home", onClick: goToHowItWorks },
+    { label: "About", to: "/home", onClick: () => scrollToSection("about") },
+    { label: "Contact", to: "/home", onClick: () => scrollToSection("contact") },
+    ...(isAdmin ? [{ label: "Admin", to: "/admin" }] : []),
+  ];
+
+  const renderLinks = (className: string) =>
+    links.map((link) => (
+      <Anchor
+        key={link.label}
+        component={Link}
+        to={link.to}
+        underline="never"
+        className={className}
+        onClick={(event: MouseEvent) => {
+          link.onClick?.(event);
+          close();
+        }}
+      >
+        {link.label}
+      </Anchor>
+    ));
+
+  const accountLinks = (className: string) => {
+    if (isPending) return null;
+
+    return user ? (
+      <>
+        <Anchor component={Link} to="/cart" underline="never" className={className} onClick={close}>
+          Cart
+        </Anchor>
+        <Anchor component={Link} to="/profile" underline="never" className={className} onClick={close} aria-label="Profile">
+          <Avatar src={user.image} name={user.name} radius="xl" color="initials" />
+          <Text component="span" hiddenFrom="md" inherit>Profile</Text>
+        </Anchor>
+      </>
+    ) : (
+      <>
+        <Anchor component={Link} to="/register" underline="never" fw={600} className={className} onClick={close}>
+          Sign Up
+        </Anchor>
+        <Anchor component={Link} to="/login" underline="never" fw={600} className={className} onClick={close}>
+          Login
+        </Anchor>
+      </>
+    );
   };
 
   return (
     <AppShell.Header bg="var(--bg)" w="100%">
       <Stack gap={0} w="100%">
-        <Group h={{ base: "35px", md: "60px" }} justify="space-between" align="center" mx="auto" w="85%" py="0" >
-            <Anchor
-              component={Link}
-              to="/home"
-              underline="never"
-              c="inherit"
-            >
-              <Text
-                fw={{ base: 600, md: 700 }}
-                fz={{ base: "20px", md: "30px" }}
-                lh={{ base: 1, md: 1.2 }}
-              >
-                FitKraft
-              </Text>
-            </Anchor>
+        <Group h={{ base: 50, md: 80 }} justify="space-between" wrap="nowrap" mx="auto" w="85%">
+          <Anchor component={Link} to="/home" underline="never">
+            <Logo />
+          </Anchor>
 
-          <Group gap="xl" visibleFrom="sm">
-            <Anchor className={classes.hover} component={Link} to="/home" >Home</Anchor>
-            <Anchor className={classes.hover} component={Link} to="/product" >Product</Anchor>
-            <Anchor
-              className={classes.hover}
-              component={Link}
-              to="/home"
-              onClick={(event) => {
-                if (window.location.pathname === "/home") {
-                  event.preventDefault();
-
-                  document.getElementById("howitworks")?.scrollIntoView({
-                    behavior: "smooth",
-                  });
-                } else {
-                  sessionStorage.setItem("scrollToHowItWorks", "true");
-                }
-              }}
-            >
-              How it Works
-            </Anchor>
-
-            {/* About */}
-            <Anchor
-              className={classes.hover}
-              component={Link}
-              to="/home"
-              onClick={() => scrollToSection("about")}
-            >
-              About
-            </Anchor>
-
-            {/* Contact */}
-            <Anchor
-              className={classes.hover}
-              component={Link}
-              to="/home"
-              onClick={() => scrollToSection("contact")}
-            >
-              Contact
-            </Anchor>
-
-            {isAdmin && (
-              <Anchor className={classes.hover} component={Link} to="/admin">
-                Admin
-              </Anchor>
-            )}
+          <Group gap="lg" wrap="nowrap" visibleFrom="md">
+            {renderLinks(classes.navLink)}
           </Group>
 
-          <Group visibleFrom="sm">
-            {!isPending &&(
-              user? (
-                <Anchor component={Link} to="/cart">Cart</Anchor>
-              ):(
-                <Anchor component={Link} to="/register" fw={600}>
-                  Sign Up
-                </Anchor>
-              )
-            )}
-            {!isPending && (
-              user ? (
-                <Anchor component={Link} to="/profile" underline="never">
-                  <Avatar
-                    src={user.image}
-                    name={user.name}
-                    radius="xl"
-                    color="initials"
-                  />
-                </Anchor>
-              ) : (
-                <Anchor component={Link} to="/login" fw={600}>
-                  Login
-                </Anchor>
-              )
-            )}
+          <Group gap="md" wrap="nowrap" visibleFrom="md">
+            {accountLinks(classes.navLink)}
           </Group>
 
-          <Burger
-            opened={drawerOpened}
-            onClick={toggleDrawer}
-            hiddenFrom="sm"
-            aria-label="Toggle navigation"
-          />
+          <Burger opened={opened} onClick={toggle} hiddenFrom="md" color="var(--ink)" aria-label="Toggle navigation" />
         </Group>
 
-        <Divider />
+        <Divider color="var(--line)" />
 
-        <Breadcrumbs separator="/" separatorMargin="5px" h={{ base: "15px", md: "20px" }} mx="auto" w="85%">
-          {items}
+        <Breadcrumbs separator="/" separatorMargin={5} h={{ base: 15, md: 20 }} mx="auto" w="85%">
+          {crumbs}
         </Breadcrumbs>
       </Stack>
 
       <Drawer
-        opened={drawerOpened}
-        onClose={closeDrawer}
-        size="100%"
+        opened={opened}
+        onClose={close}
+        position="left"
+        size="60%"
         padding="md"
-        title="FitKraft"
-        hiddenFrom="sm"
-        zIndex={1000000}
+        title={<Logo />}
+        hiddenFrom="md"
+        zIndex={1000}
+        styles={{ content: { background: "var(--bg)" }, header: { background: "var(--bg)" } }}
       >
-        <ScrollArea h="calc(100vh - 80px)" mx="-md" px="md">
-          <Divider my="sm" />
-
-          <Anchor className={classes.hover} component={Link} to="/home" display="block" onClick={closeDrawer}>
-            Home
-          </Anchor>
-
-          <Anchor className={classes.hover} component={Link} to="/product" display="block" onClick={closeDrawer}>
-            Product
-          </Anchor>
-
-          <Anchor
-            className={classes.hover}
-            component={Link}
-            to="/home"
-            display="block"
-            onClick={(event) => {
-              if (window.location.pathname === "/home") {
-                event.preventDefault();
-
-                document.getElementById("howitworks")?.scrollIntoView({
-                  behavior: "smooth",
-                });
-              } else {
-                sessionStorage.setItem("scrollToHowItWorks", "true");
-              }
-              closeDrawer();
-            }}
-          >
-            How it Works
-          </Anchor>
-
-          {/* About */}
-          <Anchor
-            className={classes.hover}
-            component={Link}
-            to="/home"
-            display="block"
-            onClick={() => scrollToSection("about")}
-          >
-            About
-          </Anchor>
-
-          {/* Contact */}
-          <Anchor
-            className={classes.hover}
-            component={Link}
-            to="/home"
-            display="block"
-            onClick={() => scrollToSection("contact")}
-          >
-            Contact
-          </Anchor>
-
-          {isAdmin && (
-            <Anchor className={classes.hover} component={Link} to="/admin" display="block" onClick={closeDrawer}>
-              Admin
-            </Anchor>
-          )}
-
-          <Divider my="sm" />
-
-          <Group justify="center" grow pb="xl" px="md">
-            {!isPending &&(
-              user? (
-                <Anchor component={Link} to="/cart" onClick={closeDrawer}>Cart</Anchor>
-              ):(
-                <Anchor component={Link} to="/register" fw={600} onClick={closeDrawer}>
-                  Sign Up
-                </Anchor>
-              )
-            )}
-            {!isPending && (
-              user ? (
-                <Anchor component={Link} to="/profile" underline="never" onClick={closeDrawer}>
-                  <Avatar
-                    src={user.image}
-                    name={user.name}
-                    radius="xl"
-                    color="initials"
-                  />
-                </Anchor>
-              ) : (
-                <Anchor component={Link} to="/login" fw={600} onClick={closeDrawer}>
-                  Login
-                </Anchor>
-              )
-            )}
-          </Group>
-        </ScrollArea>
+        <Stack gap={0}>
+          {renderLinks(`${classes.navLink} ${classes.drawerLink}`)}
+          <Divider my="sm" color="var(--line)" />
+          {accountLinks(`${classes.navLink} ${classes.drawerLink}`)}
+        </Stack>
       </Drawer>
     </AppShell.Header>
   );

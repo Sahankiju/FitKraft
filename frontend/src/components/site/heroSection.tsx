@@ -1,105 +1,76 @@
-import {
-  Stack,
-  Badge,
-  Text,
-  Box,
-  Button,
-  Image,
-  Flex,
-  Center,
-  Group,
-  Divider,
-  Title
-} from "@mantine/core";
-import image from "../../assets/Image/landingPage.avif";
+import { Badge, Box, Button, Divider, Flex, Image, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useNavigate } from "react-router-dom";
+import image from "../../assets/Image/landingPage.avif";
+
+const stats = [
+  { value: "2,400+", label: "Designs" },
+  { value: "98%", label: "Satisfaction" },
+  { value: "15 days", label: "Avg. delivery" },
+];
 
 export default function HeroSection() {
-    
-    const isMd = useMediaQuery("(min-width: 768px)");
-    const navitage = useNavigate();
-    
-return (
-    <Box component="section" w="100%" 
-              h={{ base: "auto", md: "555px" }} 
-              mt={{ base: "30px", md: "60px" }} 
-              >
-              <Center w="100%" h="100%">
-                <Flex
-                  direction={{ base: "column-reverse", md: "row" }}
-                  align="flex-start"
-                  justify="space-between"
-                  wrap="wrap"
-                  w="100%"
-                  h="100%"
-                  mt={0}
-                  gap={0}
-                >
-                  <Stack
-                    gap={isMd ? "lg" : "sm"}
-                    mt={{ base: "20px", md: "40px" }}
-                    w={{ base: "100%", md: "40%" }}
-                    align="flex-start"
-                  >
-                    <Badge
-                      leftSection="*"
-                      size={isMd ? "xl" : "xs"}
-                      variant="light"
-                      bg="var(--surface)"
-                      ta="center"
-                      color="var(--muted)"
-                      style={{ border: "1px solid var(--line)" }}
-                    >
-                      Now available in Nepal
-                    </Badge>
+  const isSm = useMediaQuery("(max-width: 575px)"); // phone
+  const isMd = useMediaQuery("(min-width: 768px)"); // tablet and laptop
+  const navigate = useNavigate();
 
-                    <Title
-                      fw={{ base: 600, md: 800 }}
-                      fz={{ base: "25px", md: "60px" }}
-                      lh="1.2"
-                      ta="left"
-                    >
-                      Design Your Perfect Outfit.
-                    </Title>
+  return (
+    <Box component="section" w="100%" pt={isMd ? 48 : 20}>
+      <Flex
+        direction={isMd ? "row" : "column-reverse"}
+        align={isMd ? "center" : "stretch"}
+        justify="space-between"
+        gap={isSm ? "md" : "xl"}
+      >
+        <Stack gap={isSm ? "sm" : "lg"} w={isMd ? "45%" : "100%"} align="flex-start">
+          <Badge
+            leftSection="*"
+            size={isSm ? "md" : "lg"}
+            variant="outline"
+            bg="var(--surface)"
+            c="var(--muted)"
+            style={{ borderColor: "var(--line)" }}
+          >
+            Now available in Nepal
+          </Badge>
 
-                    <Text
-                      c="dimmed"
-                      size={isMd ? "xl" : "sm"}
-                      lh={{ base: 1.4, md: 1.4 }}
-                      ta="left"
-                    >
-                      Custom tailoring, redefined for the digital age. Choose your design,
-                      set your measurements, and receive a garment made precisely for you.
-                    </Text>
+          <Title order={1} fw={800} fz={{ base: 28, xs: 36, md: 44, lg: 60 }} lh={1.2}>
+            Design Your Perfect Outfit.
+          </Title>
 
-                    <Button
-                      size={isMd ? "md" : "xs"}
-                      mt={{ base: "xs", md: "sm" }}
-                      w="fit-content"
-                      className="primaryButton"
-                      onClick={()=>navitage("/product")}
-                    >
-                    Browse Designs
-                    </Button>
-                    <Divider w="100%"/>
-                    <Group w="100%" gap="xl">
-                      <Box><Text fz="25px" fw={1000}>2,400+</Text> <Text>Designs</Text></Box>
-                      <Box><Text fz="25px" fw={1000}>98%</Text><Text>Satisfaction</Text></Box>
-                      <Box><Text fz="25px" fw={1000}>15 days</Text><Text>Avg. delivery</Text></Box>
-                    </Group>
-                  </Stack>
+          <Text c="var(--muted)" fz={{ base: 14, xs: 16, lg: 20 }} lh={1.5}>
+            Custom tailoring, redefined for the digital age. Choose your design,
+            set your measurements, and receive a garment made precisely for you.
+          </Text>
 
-                  <Image
-                    src={image}
-                    alt="landing page"
-                    radius="md"
-                    w={{ base: "100%", md: "50%" }}
-                    h={{ base: "250px", md: "100%" }}
-                    pt={0}
-                  />
-                </Flex>
-              </Center>
-            </Box>
-);            
+          <Button
+            size={isSm ? "sm" : "md"}
+            className="primaryButton"
+            onClick={() => navigate("/product")}
+          >
+            Browse Designs
+          </Button>
+
+          <Divider w="100%" color="var(--line)" />
+
+          <SimpleGrid cols={3} spacing={isSm ? "xs" : "md"} w="100%">
+            {stats.map((s) => (
+              <Box key={s.label}>
+                <Text fz={{ base: 18, xs: 22, lg: 25 }} fw={800}>{s.value}</Text>
+                <Text fz={{ base: 12, lg: 16 }} c="var(--muted)">{s.label}</Text>
+              </Box>
+            ))}
+          </SimpleGrid>
+        </Stack>
+
+        <Image
+          src={image}
+          alt="Custom tailored outfit"
+          radius="md"
+          w={isMd ? "50%" : "100%"}
+          h={{ base: 250, xs: 360, sm: 420, lg: 520 }}
+        />
+      </Flex>
+    </Box>
+  );
 }
