@@ -8,6 +8,7 @@ import { measurement_profiles } from "../db/schema/measurement_profiles";
 import { order_item } from "../db/schema/order_item";
 import { orders } from "../db/schema/orders";
 import { payments } from "../db/schema/payments";
+import { product } from "../db/schema/product_schema";
 
 export type OrderLine = {
   cart_item_id: string;
@@ -123,4 +124,18 @@ export const ordersRepository = {
     db.update(orders)
       .set({ payment_status: "paid", status: "confirmed", updatedAt: new Date() })
       .where(and(eq(orders.id, orderId), ne(orders.payment_status, "paid"))),
+
+  delete: (orderId: string) =>
+    db.delete(orders)
+      .where(and(
+        eq(orders.id, orderId),
+        ne(orders.payment_status, "paid"),
+        eq(orders.fulfillment_status, "received")
+      ))
+      .returning(),
+  getItemNames: (orderIds: string[]) =>
+    db.select({ order_id: order_item.order_id, name: product.name })
+      .from(order_item)
+      .leftJoin(product, eq(order_item.product_id, product.id))
+      .where(inArray(order_item.order_id, orderIds)),    
 };

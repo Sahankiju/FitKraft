@@ -72,3 +72,10 @@ export const updateOrderFulfillment = async (c: OrderContext) => {
 
   return c.json(await orderServices.updateFulfillment(id.data, body.data.fulfillment_status), 200);
 };
+
+export const deleteOrder = async (c: OrderContext) => {
+  const id = orderIdSchema.safeParse(c.req.param("id"));
+  if (!id.success) return invalid(c, id.error);
+  await orderServices.delete(c.get("userId"), id.data);
+  return c.body(null, 204);
+};

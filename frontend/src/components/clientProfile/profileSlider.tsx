@@ -1,19 +1,24 @@
 import { Avatar, Badge, NavLink, Paper, Stack, Text } from '@mantine/core';
-import { Link } from 'react-router-dom';
-import { BRAND, ROUTES, STATS } from "../../data/profileData";
+import { Link, useNavigate } from 'react-router-dom';
+import { authClient } from '../../lib/auth-client';
+import { BRAND } from "../../data/profileData";
 
-type Props = { name: string; email: string; memberSince?: string };
+type Props = { name: string; email: string; memberSince?: string; activeOrders: number };
 
-const LINKS = [
-  { label: 'Dashboard', to: ROUTES.profile, active: true },
-  { label: 'My orders',  to: ROUTES.orders, count: STATS.activeOrders },
-  { label: 'Measurements',  to: ROUTES.measurements },
-  { label: 'Wishlist',  to: ROUTES.wishlist, count: STATS.wishlist },
-  { label: 'Addresses',  to: ROUTES.checkout },
-  { label: 'Settings', to: ROUTES.profile },
-];
+export default function ProfileSidebar({ name, email, memberSince, activeOrders }: Props) {
+  const navigate = useNavigate();
 
-export default function ProfileSidebar({ name, email, memberSince }: Props) {
+  const links = [
+    { label: 'Dashboard', to: '/profile', active: true },
+    { label: 'My orders', to: '/orders', count: activeOrders },
+    { label: 'Measurements', to: '/measurements' },
+  ];
+
+  const handleLogout = async () => {
+    await authClient.signOut();
+    navigate('/login', { replace: true });
+  };
+
   return (
     <Stack gap="md">
       <Paper withBorder radius="lg" p="lg" ta="center">
@@ -24,7 +29,7 @@ export default function ProfileSidebar({ name, email, memberSince }: Props) {
       </Paper>
 
       <Paper withBorder radius="lg" style={{ overflow: 'hidden' }}>
-        {LINKS.map(({ label, to, active, count }) => (
+        {links.map(({ label, to, active, count }) => (
           <NavLink
             key={label}
             component={Link}
@@ -36,6 +41,7 @@ export default function ProfileSidebar({ name, email, memberSince }: Props) {
             rightSection={count ? <Badge circle color={BRAND}>{count}</Badge> : null}
           />
         ))}
+        <NavLink component="button" label="Log out" c="red" py="sm" onClick={handleLogout} />
       </Paper>
     </Stack>
   );

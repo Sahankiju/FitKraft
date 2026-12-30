@@ -121,7 +121,17 @@ export const orderServices = {
     return { order, payment_url };
   },
 
-  list: (userId: string) => ordersRepository.list(userId),
+  list: async (userId: string) => {
+    const rows = await ordersRepository.list(userId);
+    const items = await ordersRepository.getItemNames(rows.map((o) => o.id));
+
+    return rows.map((o) => ({
+      ...o,
+      product_names: items
+        .filter((i) => i.order_id === o.id)
+        .map((i) => i.name ?? "Deleted product"),
+    }));
+  },
 
   get: async (userId: string, orderId: string) => {
     const order = await findOwn(userId, orderId);
@@ -172,8 +182,20 @@ export const orderServices = {
     const stages = await ordersRepository.listStages();
     if (!stages.some((s) => s.key === status)) throw new OrderError("Unknown stage", 400);
 
+    const existing = await ordersRepository.findById(orderId);
+    if (existing && existing.status !== "confirmed" && status !== "received") {
+      throw new OrderError("This order hasn't been paid yet", 409);
+    }
+
     const order = await ordersRepository.updateFulfillment(orderId, status);
     if (!order) throw new OrderError("Order not found", 404);
     return order;
+  },
+
+  delete: async (userId: string, orderId: string) => {
+    // Checks with the payment gateway first, in case the customer has just paid
+    const order = await orderServices.verify(userId, orderId);
+    const [deleted] = await ordersRepository.delete(order.id);
+    if (!deleted) throw new OrderError("Paid or in-progress orders can't be deleted", 409);
   },
 };
