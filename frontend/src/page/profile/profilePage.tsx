@@ -104,8 +104,8 @@ export default function Profile() {
           <Box miw={0}>
             <ProfileSidebar name={name} email={email} memberSince={memberSince} activeOrders={active} />
           </Box>
-          <Button variant="subtle" color={BRAND} style={{ flexShrink: 0 }} onClick={() => navigate(-1)}>
-            ← Back
+          <Button className='secondaryButton' onClick={() => navigate(-1)}>
+            Back
           </Button>
         </Flex>
 

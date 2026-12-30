@@ -199,9 +199,6 @@ export default function CartPage() {
 
     return (
         <Box maw={1180} px={{ base: "sm", sm: "lg" }} py={{ base: "md", md: "xl" }} mx="auto">
-            <Button variant="subtle" color="var(--brand)" px={0} mb="xs" onClick={() => navigate(-1)}>
-                ← Back
-            </Button>
 
             <Box mb={{ base: "md", md: "xl" }}>
                 <Title order={1} ff="var(--display)" fw={600} fz={{ base: 26, sm: 32, md: 38 }}>
@@ -267,6 +264,9 @@ export default function CartPage() {
                     </Box>
                 </Flex>
             )}
+            <Button className="secondaryButton" onClick={() => navigate(-1)}>
+                Back
+            </Button>
         </Box>
     );
 }

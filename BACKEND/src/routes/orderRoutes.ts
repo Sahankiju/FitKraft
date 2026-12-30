@@ -24,7 +24,7 @@ orderRoutes.onError(handleOrderError);
 orderRoutes.post("/orders", createOrder);
 orderRoutes.get("/orders", getOrders);
 orderRoutes.get("/orders/:id", getOrderById);
-orderRoutes.delete("/orders/:id", adminOnly, deleteOrder);
+orderRoutes.delete("/orders/:id", deleteOrder);
 orderRoutes.post("/orders/:id/pay", payOrder);
 orderRoutes.post("/orders/:id/verify", verifyOrder);
 
