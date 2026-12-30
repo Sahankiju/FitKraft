@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Alert, Box, Button, Center, Container, Flex, Loader, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { authClient } from '../../lib/auth-client';
@@ -22,10 +22,9 @@ export default function Profile() {
   const [error, setError] = useState(false);
 
   const userId = session?.user.id;
-  const isAdmin = session?.user.role === "admin";
 
   useEffect(() => {
-    if (!userId || isAdmin) return;
+    if (!userId) return;
 
     const loadOrders = () =>
       axios
@@ -51,7 +50,7 @@ export default function Profile() {
 
     const timer = setInterval(loadOrders, 30000);
     return () => clearInterval(timer);
-  }, [userId, isAdmin]);
+  }, [userId]);
 
   if (isPending) {
     return <Center mih="60vh"><Loader color={BRAND} /></Center>;
@@ -66,10 +65,6 @@ export default function Profile() {
         </Stack>
       </Center>
     );
-  }
-
-  if (isAdmin) {
-    return <Navigate to="/admin" replace />;
   }
 
   const { name, email, createdAt } = session.user;

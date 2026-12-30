@@ -1,9 +1,8 @@
-
 import { AppShell, Stack, Group, Text, Breadcrumbs, Burger, Anchor,
   Divider,
   Drawer,
   ScrollArea,
-  Avatar} from "@mantine/core";
+  Avatar } from "@mantine/core";
 import { useLocation, Link } from "react-router-dom";
 import { useDisclosure } from '@mantine/hooks';
 import classes from "./Navbar.module.css"
@@ -15,6 +14,7 @@ export function Navbar() {
   const { data: session, isPending } = authClient.useSession();
 
   const user = session?.user;
+  const isAdmin = user?.role === "admin";
 
   const location = useLocation();
 
@@ -111,12 +111,18 @@ export function Navbar() {
             >
               Contact
             </Anchor>
+
+            {isAdmin && (
+              <Anchor className={classes.hover} component={Link} to="/admin">
+                Admin
+              </Anchor>
+            )}
           </Group>
 
           <Group visibleFrom="sm">
             {!isPending &&(
               user? (
-                <Anchor href="/cart">Cart</Anchor>
+                <Anchor component={Link} to="/cart">Cart</Anchor>
               ):(
                 <Anchor component={Link} to="/register" fw={600}>
                   Sign Up
@@ -134,7 +140,7 @@ export function Navbar() {
                   />
                 </Anchor>
               ) : (
-                <Anchor component={Link} to="/Login" fw={600}>
+                <Anchor component={Link} to="/login" fw={600}>
                   Login
                 </Anchor>
               )
@@ -168,12 +174,12 @@ export function Navbar() {
         <ScrollArea h="calc(100vh - 80px)" mx="-md" px="md">
           <Divider my="sm" />
 
-          <Anchor className={classes.hover} component={Link} to="/home" display="block">
+          <Anchor className={classes.hover} component={Link} to="/home" display="block" onClick={closeDrawer}>
             Home
           </Anchor>
 
-          <Anchor className={classes.hover} component={Link} to="/home" display="block">
-            Categories
+          <Anchor className={classes.hover} component={Link} to="/product" display="block" onClick={closeDrawer}>
+            Product
           </Anchor>
 
           <Anchor
@@ -219,21 +225,27 @@ export function Navbar() {
             Contact
           </Anchor>
 
+          {isAdmin && (
+            <Anchor className={classes.hover} component={Link} to="/admin" display="block" onClick={closeDrawer}>
+              Admin
+            </Anchor>
+          )}
+
           <Divider my="sm" />
 
           <Group justify="center" grow pb="xl" px="md">
             {!isPending &&(
               user? (
-                <Anchor href="/cart">Cart</Anchor>
+                <Anchor component={Link} to="/cart" onClick={closeDrawer}>Cart</Anchor>
               ):(
-                <Anchor component={Link} to="/register" fw={600}>
+                <Anchor component={Link} to="/register" fw={600} onClick={closeDrawer}>
                   Sign Up
                 </Anchor>
               )
             )}
             {!isPending && (
               user ? (
-                <Anchor component={Link} to="/profile" underline="never">
+                <Anchor component={Link} to="/profile" underline="never" onClick={closeDrawer}>
                   <Avatar
                     src={user.image}
                     name={user.name}
@@ -242,7 +254,7 @@ export function Navbar() {
                   />
                 </Anchor>
               ) : (
-                <Anchor component={Link} to="/Login" fw={600}>
+                <Anchor component={Link} to="/login" fw={600} onClick={closeDrawer}>
                   Login
                 </Anchor>
               )

@@ -44,8 +44,10 @@ export default function AdminSidebar() {
                     }
                 />
             ))}
+            <NavLink component={Link} to="/home" label="Client Page" />
 
             <Divider my="xs" />
+
 
             <NavLink label="Log out" c="red" onClick={() => setConfirmOpen(true)} />
 
