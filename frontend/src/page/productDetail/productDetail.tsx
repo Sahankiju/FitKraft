@@ -1,17 +1,22 @@
 import {
     Stack,
-    Group,
+    
     Text,
+
     Title,
     Badge,
-    ScrollArea,
+
     Box,
     Alert,
+    Button,
+    Flex,
+    Group,
+    Paper,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useLoaderData, useNavigate } from "react-router-dom";
 
 import CustomizeCard from "../../components/productDetail/customizeCard";
@@ -35,6 +40,11 @@ export default function ProductDetail() {
 
 function Detail({ product, groups }: ProductDetailData) {
     const navigate = useNavigate();
+
+    // Always open a product at the top of the page
+    useLayoutEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
 
     // The first option of every group is selected by default
     const [selected, setSelected] = useState<Record<string, string>>(() =>
@@ -152,63 +162,97 @@ function Detail({ product, groups }: ProductDetailData) {
     };
 
     return (
-        <Box w="85%" py="md" mx="auto">
-            <Group align="stretch" gap="xl" wrap="nowrap" h="100%">
-                <Gallery images={images} alt={product.name} />
+        <Box w={{ base: "100%", md: "85%" }} px={{ base: "sm", sm: "lg", md: 0 }} py="md" mx="auto">
+            <Button variant="subtle" px={0} mb="sm" onClick={() => navigate(-1)}>
+                ← Back
+            </Button>
 
-                <ScrollArea
-                    flex={1}
-                    h="100%"
-                    type="auto"
-                    scrollbarSize={8}
-                    offsetScrollbars="y"
+            <Flex
+                direction={{ base: "column", md: "row" }}
+                align={{ base: "stretch", md: "flex-start" }}
+                gap={{ base: "md", md: "xl" }}
+            >
+                {/* Images: on top on mobile, stay in view on desktop */}
+                <Box
+                    w={{ base: "100%", md: "50%" }}
+                    miw={0}
+                    pos={{ base: "static", md: "sticky" }}
+                    top={{ md: 16 }}
                 >
-                    <Stack gap="md" pr="sm">
-                        {product.featured && (
-                            <Badge color="orange" variant="light" w="fit-content">
-                                Featured
-                            </Badge>
-                        )}
+                    <Gallery images={images} alt={product.name} />
+                </Box>
 
-                        <Title order={1}>{product.name}</Title>
+                <Stack flex={{ md: 1 }} miw={0} gap="md">
+                    {product.featured && (
+                        <Badge color="orange" variant="light" w="fit-content">
+                            Featured
+                        </Badge>
+                    )}
 
-                        <Stack gap={2}>
-                            <Text>NPR {total.toLocaleString("en-IN")}</Text>
-                            <Text size="sm" c="dimmed">
-                                Includes tailoring
-                            </Text>
-                        </Stack>
+                    <Title order={1} fz={{ base: 24, sm: 30, md: 34 }}>
+                        {product.name}
+                    </Title>
 
-                        <CustomizeCard
-                            groups={groups}
-                            selected={selected}
-                            onSelect={(groupId, optionId) =>
-                                setSelected((s) => ({ ...s, [groupId]: optionId }))
-                            }
-                            notes={notes}
-                            onNotes={setNotes}
-                        />
+                    <Box>
+                        <Text fz={{ base: 20, md: 22 }} fw={600}>
+                            NPR {total.toLocaleString("en-IN")}
+                        </Text>
+                        <Text size="sm" c="dimmed">
+                            Includes tailoring
+                        </Text>
+                    </Box>
 
-                        {cartError && (
-                            <Alert color="red" variant="light">
-                                {cartError}
-                            </Alert>
-                        )}
+                    <CustomizeCard
+                        groups={groups}
+                        selected={selected}
+                        onSelect={(groupId, optionId) =>
+                            setSelected((s) => ({ ...s, [groupId]: optionId }))
+                        }
+                        notes={notes}
+                        onNotes={setNotes}
+                    />
 
-                        <SummaryCard
-                            total={total}
-                            basePrice={product.price}
-                            extras={extras}
-                            readyInDays={READY_IN_DAYS}
-                            profiles={profiles}
-                            profileId={profileId}
-                            onProfile={setProfileId}
-                            onAdd={handleAddToCart}
-                            adding={addingToCart}
-                        />
-                    </Stack>
-                </ScrollArea>
-            </Group>
+                    {cartError && (
+                        <Alert color="red" variant="light">
+                            {cartError}
+                        </Alert>
+                    )}
+
+                    <SummaryCard
+                        total={total}
+                        basePrice={product.price}
+                        extras={extras}
+                        readyInDays={READY_IN_DAYS}
+                        profiles={profiles}
+                        profileId={profileId}
+                        onProfile={setProfileId}
+                        onAdd={handleAddToCart}
+                        adding={addingToCart}
+                    />
+                </Stack>
+            </Flex>
+
+            {/* Mobile and tablet: price and order button fixed at the bottom */}
+            <Paper
+                hiddenFrom="md"
+                withBorder
+                radius={0}
+                pos="fixed"
+                left={0}
+                right={0}
+                bottom={0}
+                p="sm"
+                style={{ zIndex: 100, paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}
+            >
+                <Group justify="space-between" wrap="nowrap">
+                    <Text fw={600}>NPR {total.toLocaleString("en-IN")}</Text>
+                    <Button className="primaryButton" onClick={handleAddToCart} loading={addingToCart} disabled={addingToCart}>
+                        Add to cart
+                    </Button>
+                </Group>
+            </Paper>
+
+            <style>{`@media (max-width: 61.99em) { body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }`}</style>
         </Box>
     );
 }

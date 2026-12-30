@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type TouchEvent } from "react";
 
 import {
     Box,
@@ -15,15 +15,43 @@ type Props = {
     alt: string;
 };
 
+const MAIN_HEIGHT = { base: 360, sm: 460, md: 500 };
+
 export default function Gallery({ images, alt }: Props) {
     const [active, setActive] = useState(0);
+    const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+    const handleTouchStart = (event: TouchEvent) => {
+        const touch = event.touches[0];
+        touchStart.current = { x: touch.clientX, y: touch.clientY };
+    };
+
+    const handleTouchEnd = (event: TouchEvent) => {
+        if (!touchStart.current) return;
+
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - touchStart.current.x;
+        const dy = touch.clientY - touchStart.current.y;
+        touchStart.current = null;
+
+        // Only react to a clear sideways swipe, so page scrolling still works
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+
+        setActive((i) =>
+            dx < 0 ? Math.min(i + 1, images.length - 1) : Math.max(i - 1, 0)
+        );
+    };
 
     return (
-        <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
+        <Stack gap="sm" style={{ flex: 1, minWidth: 0 }}>
             <Box
                 w="100%"
+                pos="relative"
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
                 style={{
                     overflow: "hidden",
+                    touchAction: "pan-y pinch-zoom",
                     borderRadius: "var(--mantine-radius-md)",
                     border: "1px solid var(--mantine-color-default-border)",
                 }}
@@ -32,21 +60,39 @@ export default function Gallery({ images, alt }: Props) {
                     <Image
                         src={images[active]}
                         alt={alt}
-                        h={500}
+                        h={MAIN_HEIGHT}
                         fit="contain"
                         fallbackSrc="https://placehold.co/600x500?text=No+Image"
                     />
                 ) : (
-                    <Center h={500} bg="gray.1">
+                    <Center h={MAIN_HEIGHT} bg="gray.1">
                         <Text c="dimmed" size="sm">
                             No image available
                         </Text>
                     </Center>
                 )}
+
+                {/* Position counter, so phone users know they can swipe */}
+                {images.length > 1 && (
+                    <Text
+                        hiddenFrom="md"
+                        pos="absolute"
+                        right={8}
+                        bottom={8}
+                        px={8}
+                        py={2}
+                        size="xs"
+                        c="white"
+                        bg="rgba(0, 0, 0, 0.6)"
+                        style={{ borderRadius: 999 }}
+                    >
+                        {active + 1} / {images.length}
+                    </Text>
+                )}
             </Box>
 
             {images.length > 1 && (
-                <SimpleGrid cols={4} spacing="xs">
+                <SimpleGrid cols={{ base: 5, sm: 6, md: 4 }} spacing="xs">
                     {images.map((src, index) => (
                         <UnstyledButton
                             key={`${src}-${index}`}
@@ -64,7 +110,7 @@ export default function Gallery({ images, alt }: Props) {
                             <Image
                                 src={src}
                                 alt=""
-                                h={100}
+                                h={{ base: 64, sm: 80, md: 100 }}
                                 fit="cover"
                             />
                         </UnstyledButton>

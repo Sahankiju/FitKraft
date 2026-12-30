@@ -58,10 +58,10 @@ export default function Profile() {
 
   if (!session) {
     return (
-      <Center mih="60vh">
-        <Stack align="center">
-          <Text>Sign in to see your profile.</Text>
-          <Button component={Link} to="/login" color={BRAND}>Sign in</Button>
+      <Center mih="60vh" px="md">
+        <Stack align="center" w="100%" maw={320}>
+          <Text ta="center">Sign in to see your profile.</Text>
+          <Button component={Link} to="/login" color={BRAND} fullWidth>Sign in</Button>
         </Stack>
       </Center>
     );
@@ -84,19 +84,37 @@ export default function Profile() {
   ];
 
   return (
-    <Container size={1180} py="xl">
-      <Flex direction={{ base: 'column', md: 'row' }} gap="lg" align="stretch">
-        <Box w={{ base: '100%', md: 250 }} style={{ flexShrink: 0 }}>
-          <ProfileSidebar name={name} email={email} memberSince={memberSince} activeOrders={orders.length} />
-          <Button variant="subtle" color={BRAND} mt="md" fullWidth onClick={() => navigate(-1)}>
+    <Container size={1180} px={{ base: 'sm', sm: 'md' }} py={{ base: 'md', md: 'xl' }}>
+      <Flex
+        direction={{ base: 'column', md: 'row' }}
+        gap={{ base: 'md', md: 'lg' }}
+        align={{ base: 'stretch', md: 'flex-start' }}
+      >
+        {/* Mobile/tablet: name and Back share one row. Desktop: sticky sidebar column */}
+        <Flex
+          direction={{ base: 'row', md: 'column' }}
+          align={{ base: 'center', md: 'stretch' }}
+          justify="space-between"
+          gap={{ base: 'xs', md: 'md' }}
+          w={{ base: '100%', md: 250 }}
+          pos={{ base: 'static', md: 'sticky' }}
+          top={{ md: 16 }}
+          style={{ flexShrink: 0 }}
+        >
+          <Box miw={0}>
+            <ProfileSidebar name={name} email={email} memberSince={memberSince} activeOrders={active} />
+          </Box>
+          <Button variant="subtle" color={BRAND} style={{ flexShrink: 0 }} onClick={() => navigate(-1)}>
             ← Back
           </Button>
-        </Box>
+        </Flex>
 
-        <Stack flex={1} gap="lg" miw={0}>
+        <Flex direction="column" flex={{ md: 1 }} gap={{ base: 'md', md: 'lg' }} miw={0}>
           <Box>
-            <Title order={1}>Welcome back, {name.split(' ')[0]}</Title>
-            <Text c="dimmed">Here is what is happening with your orders.</Text>
+            <Title order={1} fz={{ base: 24, sm: 30, md: 34 }} lh={1.2} style={{ overflowWrap: 'anywhere' }}>
+              Welcome back, {name.split(' ')[0]}
+            </Title>
+            <Text c="dimmed" fz={{ base: 'sm', sm: 'md' }}>Here is what is happening with your orders.</Text>
           </Box>
 
           {loading ? (
@@ -105,25 +123,27 @@ export default function Profile() {
             <>
               {error && <Alert color="red" variant="light">Failed to load your orders.</Alert>}
 
-              <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+              <SimpleGrid cols={3} spacing={{ base: 'xs', sm: 'md' }}>
                 {cards.map(({ value, label }) => (
-                  <Paper key={label} withBorder radius="lg" p="md">
-                    <Text fz={30} fw={600} lh={1}>{value}</Text>
-                    <Text size="sm" mt={4}>{label}</Text>
+                  <Paper key={label} withBorder radius="lg" p={{ base: 'xs', sm: 'md' }} ta={{ base: 'center', sm: 'left' }}>
+                    <Text fz={{ base: 22, sm: 30 }} fw={600} lh={1}>{value}</Text>
+                    <Text fz={{ base: 11, sm: 'sm' }} mt={4} style={{ overflowWrap: 'anywhere' }}>{label}</Text>
                   </Paper>
                 ))}
               </SimpleGrid>
 
-              <RecentOrders
-                orders={orders}
-                stages={stages}
-                expandedId={expandedId}
-                onToggle={(id) => setExpandedId((current) => (current === id ? null : id))}
-                onDeleted={(id) => setOrders((prev) => prev.filter((o) => o.id !== id))}
-              />
+              <Box miw={0}>
+                <RecentOrders
+                  orders={orders}
+                  stages={stages}
+                  expandedId={expandedId}
+                  onToggle={(id) => setExpandedId((current) => (current === id ? null : id))}
+                  onDeleted={(id) => setOrders((prev) => prev.filter((o) => o.id !== id))}
+                />
+              </Box>
             </>
           )}
-        </Stack>
+        </Flex>
       </Flex>
     </Container>
   );

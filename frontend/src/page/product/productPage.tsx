@@ -6,9 +6,12 @@ import {
     Text,
     SimpleGrid,
     Center,
-    Flex,
-    ScrollArea,
+    
     Box,
+    Button,
+    Drawer,
+    Group,
+    Stack,
 } from "@mantine/core";
 
 import ProductCard from "../../components/product/productCard";
@@ -19,13 +22,16 @@ import ProductSort, {
 } from "../../components/product/productSort";
 import { filterProducts } from "./productFilters";
 import type { productPageLoader } from "./productPage.Loader";
-import classes from "./productPage.module.css";
+
 
 export { productPageLoader } from "./productPage.Loader";
 
 export default function ProductPage() {
     const { products, categories } = useLoaderData<typeof productPageLoader>();
     const [searchParams] = useSearchParams();
+
+    // Filter drawer state
+    const [filtersOpen, setFiltersOpen] = useState(false);
 
     // Filter states
     const [selectedCategories, setSelectedCategories] = useState<string[]>(() => {
@@ -58,6 +64,13 @@ export default function ProductPage() {
         );
     };
 
+    const clearFilters = () => {
+        setSelectedCategories([]);
+        setSelectedPriceRanges([]);
+    };
+
+    const filterCount = selectedCategories.length + selectedPriceRanges.length;
+
     // Filter and sort products
     const displayedProducts = useMemo(() => {
         const filtered = filterProducts(products, selectedCategories, selectedPriceRanges);
@@ -65,46 +78,61 @@ export default function ProductPage() {
     }, [products, selectedCategories, selectedPriceRanges, sortBy]);
 
     return (
-        <Box py="xl" w="85%" mx="auto">
-            <Title order={1}>All designs</Title>
+        <Box w={{ base: "100%", md: "85%" }} px={{ base: "sm", sm: "lg", md: 0 }} py={{ base: "md", md: "xl" }} mx="auto">
+            <Title order={1} fz={{ base: 24, sm: 30, md: 34 }}>All designs</Title>
 
-            <Text c="dimmed" mt={4} mb="xl">
+            <Text c="dimmed" mt={4} mb={{ base: "md", md: "xl" }}>
                 {displayedProducts.length} products
             </Text>
 
-            <Flex gap="xl" align="stretch" className={classes.productLayout}>
-                <div className={classes.filterSection}>
-                    <ScrollArea h="100%" type="auto">
-                        <ProductFilter
-                            categories={categories}
-                            selectedCategories={selectedCategories}
-                            onCategoryChange={handleCategoryChange}
-                            selectedPriceRanges={selectedPriceRanges}
-                            onPriceChange={handlePriceChange}
-                        />
-                    </ScrollArea>
-                </div>
+            <Group justify="space-between" mb="lg" gap="sm">
+                <Button variant="default" onClick={() => setFiltersOpen(true)}>
+                    Filters{filterCount > 0 ? ` (${filterCount})` : ""}
+                </Button>
+                <ProductSort value={sortBy ?? "newest"} onChange={setSortBy} />
+            </Group>
 
-                <div className={classes.productSection}>
-                    <ScrollArea h="100%" type="auto">
-                        <Flex justify="flex-end" mb="lg">
-                            <ProductSort value={sortBy ?? "newest"} onChange={setSortBy} />
-                        </Flex>
+            <Drawer
+                opened={filtersOpen}
+                onClose={() => setFiltersOpen(false)}
+                title="Filters"
+                size="min(340px, 85vw)"
+            >
+                <Stack gap="lg">
+                    <ProductFilter
+                        categories={categories}
+                        selectedCategories={selectedCategories}
+                        onCategoryChange={handleCategoryChange}
+                        selectedPriceRanges={selectedPriceRanges}
+                        onPriceChange={handlePriceChange}
+                    />
 
-                        {displayedProducts.length === 0 ? (
-                            <Center py="xl">
-                                <Text c="dimmed">No products found.</Text>
-                            </Center>
-                        ) : (
-                            <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="lg">
-                                {displayedProducts.map((product) => (
-                                    <ProductCard key={product.id} product={product} />
-                                ))}
-                            </SimpleGrid>
-                        )}
-                    </ScrollArea>
-                </div>
-            </Flex>
+                    <Group grow>
+                        <Button variant="default" onClick={clearFilters} disabled={filterCount === 0}>
+                            Clear
+                        </Button>
+                        <Button onClick={() => setFiltersOpen(false)}>
+                            Show {displayedProducts.length}
+                        </Button>
+                    </Group>
+                </Stack>
+            </Drawer>
+
+            {displayedProducts.length === 0 ? (
+                <Center py="xl">
+                    <Text c="dimmed">No products found.</Text>
+                </Center>
+            ) : (
+                <SimpleGrid
+                    cols={{ base: 2, sm: 3, lg: 4 }}
+                    spacing={{ base: "xs", sm: "md", lg: "lg" }}
+                    verticalSpacing={{ base: "md", lg: "lg" }}
+                >
+                    {displayedProducts.map((product) => (
+                        <ProductCard key={product.id} product={product} />
+                    ))}
+                </SimpleGrid>
+            )}
         </Box>
     );
 }
