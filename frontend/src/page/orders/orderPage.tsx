@@ -57,7 +57,7 @@ export default function OrdersPage() {
                     );
                 })}
             </Stack>
-            <Button className="secondaryButton" mt="sm" onClick={() => navigate(-1)}>
+            <Button className="secondaryButton" mt="sm" onClick={() => navigate("/profile")}>
                 ← Back
             </Button>
         </Box>

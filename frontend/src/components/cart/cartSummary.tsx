@@ -64,9 +64,6 @@ export default function CartSummary({ subtotal, itemCount, onCheckout, hasUnavai
                 </Text>
             )}
 
-            <Text size="xs" c="var(--muted)" ta="center" mt="sm">
-                Pay with Khalti
-            </Text>
         </Paper>
     );
 }

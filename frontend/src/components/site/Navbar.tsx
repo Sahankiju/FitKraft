@@ -7,7 +7,7 @@ import classes from "./Navbar.module.css";
 
 function Logo() {
   return (
-    <Text component="span" ff="var(--display)" c="var(--ink)" fw={700} fz={{ base: 20, md: 30 }} lh={1.2}>
+    <Text component="span" ff="var(--display)" c="var(--ink)" fw={700} fz={{ base: 20, md: 24 }} lh={1.2}>
       FitKraft
     </Text>
   );
@@ -83,7 +83,7 @@ export function Navbar() {
           Cart
         </Anchor>
         <Anchor component={Link} to="/profile" underline="never" className={className} onClick={close} aria-label="Profile">
-          <Avatar src={user.image} name={user.name} radius="xl" color="initials" />
+          <Avatar src={user.image} name={user.name} size={32} radius="xl" color="initials" />
           <Text component="span" hiddenFrom="md" inherit>Profile</Text>
         </Anchor>
       </>
@@ -102,7 +102,7 @@ export function Navbar() {
   return (
     <AppShell.Header bg="var(--bg)" w="100%">
       <Stack gap={0} w="100%">
-        <Group h={{ base: 50, md: 80 }} justify="space-between" wrap="nowrap" mx="auto" w="85%">
+        <Group h={{ base: 50, md: 60 }} justify="space-between" wrap="nowrap" mx="auto" w="85%">
           <Anchor component={Link} to="/home" underline="never">
             <Logo />
           </Anchor>

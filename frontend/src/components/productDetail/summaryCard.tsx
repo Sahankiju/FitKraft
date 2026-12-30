@@ -36,7 +36,6 @@ export default function SummaryCard({
     total,
     basePrice,
     extras,
-    readyInDays,
     profiles,
     profileId,
     onProfile,
@@ -74,15 +73,7 @@ export default function SummaryCard({
                         </Text>
                     </Stack>
 
-                    <Stack gap={2} align="flex-end">
-                        <Text size="xs" c="dimmed">
-                            Ready in about
-                        </Text>
-
-                        <Text size="sm" fw={600}>
-                            {readyInDays} days
-                        </Text>
-                    </Stack>
+                    
                 </Group>
 
                 <Divider />
@@ -136,18 +127,14 @@ export default function SummaryCard({
                 >
                     Add to cart
                 </Button>
-
-                <Text size="xs" c="dimmed" ta="center">
-                    Free alterations in 7 days
-                    {" · "}
-                    <Anchor
+                <Anchor
                         component={Link}
                         to="/measurements"
                         size="xs"
+                        ta="center"
                     >
                         Edit measurements
-                    </Anchor>
-                </Text>
+                </Anchor>
             </Stack>
         </Card>
     );

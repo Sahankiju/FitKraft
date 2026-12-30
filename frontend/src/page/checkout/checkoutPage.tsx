@@ -268,6 +268,9 @@ export default function CheckoutPage() {
                     </Paper>
                 </Grid.Col>
             </Grid>
+            <Button className="secondaryButton" mt="sm" onClick={() => navigate(-1)}>
+                Back
+            </Button>
         </Box>
     );
 }
