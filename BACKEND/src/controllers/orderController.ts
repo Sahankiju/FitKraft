@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import type { AuthEnv } from "../middlewares/requireAuth";
 import { OrderError, orderServices } from "../services/orderServices";
-import { createOrderSchema, orderIdSchema } from "../zodSchema/orderSchema";
+import { createOrderSchema, orderIdSchema, updateFulfillmentSchema } from "../zodSchema/orderSchema";
 
 type OrderContext = Context<AuthEnv>;
 
@@ -13,7 +13,6 @@ const invalid = (c: OrderContext, error: z.ZodError) =>
 export const createOrder = async (c: OrderContext) => {
   const body = createOrderSchema.safeParse(await c.req.json().catch(() => null));
   if (!body.success) return invalid(c, body.error);
-
   return c.json(await orderServices.create(c.get("userId"), body.data), 201);
 };
 
@@ -60,6 +59,9 @@ export const handleOrderError = (error: Error, c: Context) => {
 
 export const getAllOrdersForAdmin = async (c: OrderContext) =>
   c.json(await orderServices.listAllForAdmin(), 200);
+
+export const getFulfillmentStages = async (c: OrderContext) =>
+  c.json(await orderServices.listStages(), 200);
 
 export const updateOrderFulfillment = async (c: OrderContext) => {
   const id = orderIdSchema.safeParse(c.req.param("id"));

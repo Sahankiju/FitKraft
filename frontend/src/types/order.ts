@@ -1,12 +1,6 @@
-export const FULFILLMENT_STAGES = [
-    "received",
-    "in_progress",
-    "ready",
-    "out_for_delivery",
-    "delivered",
-] as const;
-
-export type FulfillmentStatus = (typeof FULFILLMENT_STAGES)[number];
+export const FULFILLMENT_STAGES: string[] = ["received", "in_progress", "ready", "out_for_delivery", "delivered"];
+export type FulfillmentStatus = string;
+export type FulfillmentStage = { key: string; label: string; position: number };
 
 export const FULFILLMENT_LABELS: Record<FulfillmentStatus, string> = {
     received: "Received",
@@ -27,4 +21,4 @@ export type AdminOrder = {
     fulfillment_status: FulfillmentStatus;
     createdAt: string;
     updatedAt: string;
-};
+};    

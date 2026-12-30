@@ -21,7 +21,7 @@ const getImageFiles = (value: unknown): File[] =>
 export const getProducts = async (c: Context) => {
     // Logic to fetch all products from the database
     const featured = c.req.query("featured");
-    const limit = Number(c.req.query("limit")) || 10;
+    const limit = Math.min(Math.max(Number(c.req.query("limit")) || 10, 1), 100);
     const products = await productServices.getProducts({ featured:featured==="true"?true:undefined, limit });
     return c.json(products);
 }

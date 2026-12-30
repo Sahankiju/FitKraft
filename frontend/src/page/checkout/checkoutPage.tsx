@@ -28,6 +28,8 @@ const CITY_OPTIONS = [
     { value: "Bhaktapur", label: "Bhaktapur" },
 ];
 
+type PaymentMethod = "khalti" | "esewa" | "cod";
+
 export default function CheckoutPage() {
     const navigate = useNavigate();
     const { data: session } = authClient.useSession();
@@ -39,7 +41,7 @@ export default function CheckoutPage() {
     const [streetAddress, setStreetAddress] = useState("");
     const [city, setCity] = useState<string | null>(null);
     const [landmark, setLandmark] = useState("");
-    const [paymentMethod, setPaymentMethod] = useState<"khalti" | "cod">("khalti");
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("khalti");
 
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
@@ -84,9 +86,9 @@ export default function CheckoutPage() {
             const { order, payment_url } = data;
 
             if (payment_url) {
-                window.location.href = payment_url; // Khalti — leaves the site
+                window.location.href = payment_url; // Khalti or eSewa: leaves the site
             } else {
-                navigate(`/orders/${order.id}`); // COD — no payment step needed
+                navigate(`/orders/${order.id}`); // COD: no payment step needed
             }
         } catch (err) {
             if (axios.isAxiosError(err)) {
@@ -185,7 +187,7 @@ export default function CheckoutPage() {
 
                             <Radio.Group
                                 value={paymentMethod}
-                                onChange={(val) => setPaymentMethod(val as "khalti" | "cod")}
+                                onChange={(val) => setPaymentMethod(val as PaymentMethod)}
                             >
                                 <Stack gap="sm">
                                     <Paper withBorder p="md" radius="md">
@@ -193,6 +195,13 @@ export default function CheckoutPage() {
                                             value="khalti"
                                             label="Khalti"
                                             description="Pay with your Khalti wallet"
+                                        />
+                                    </Paper>
+                                    <Paper withBorder p="md" radius="md">
+                                        <Radio
+                                            value="esewa"
+                                            label="eSewa"
+                                            description="Pay with your eSewa wallet"
                                         />
                                     </Paper>
                                     <Paper withBorder p="md" radius="md">

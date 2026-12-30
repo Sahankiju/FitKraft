@@ -18,7 +18,10 @@ export default function AdminProduct() {
         const controller = new AbortController();
 
         axios
-            .get<Product[]>(`${API_URL}/products`, { signal: controller.signal })
+            .get<Product[]>(`${API_URL}/products`, {
+                params: { limit: 100 },   // added
+                signal: controller.signal,
+            })
             .then(({ data }) => {
                 setProducts(data);
                 setError(false);

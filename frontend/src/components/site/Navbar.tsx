@@ -119,7 +119,7 @@ export function Navbar() {
                 <Anchor href="/cart">Cart</Anchor>
               ):(
                 <Anchor component={Link} to="/register" fw={600}>
-                  Sign In
+                  Sign Up
                 </Anchor>
               )
             )}
@@ -227,7 +227,7 @@ export function Navbar() {
                 <Anchor href="/cart">Cart</Anchor>
               ):(
                 <Anchor component={Link} to="/register" fw={600}>
-                  Sign In
+                  Sign Up
                 </Anchor>
               )
             )}

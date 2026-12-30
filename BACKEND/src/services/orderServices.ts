@@ -1,9 +1,10 @@
 import { ordersRepository } from "../repositories/ordersRepository";
 import type { CreateOrder } from "../zodSchema/orderSchema";
 import { cartServices } from "./cartServices";
+import { esewaService } from "./esewaServices";
 import { khaltiService } from "./khaltiService";
 
-// IMPORTANT: Khalti needs paisa. Keep 1 if your prices are stored in paisa,
+// IMPORTANT: payments are stored in paisa. Keep 1 if your prices are stored in paisa,
 // change to 100 if they are stored in rupees.
 const PAISA_PER_PRICE_UNIT = 100;
 const KHALTI_MIN_PAISA = 1000;
@@ -28,7 +29,7 @@ const findOwn = async (userId: string, orderId: string) => {
   return order;
 };
 
-// The only place a Khalti order becomes "paid": we ask Khalti, not the browser.
+// The only place an online order becomes "paid": we ask the gateway, not the browser.
 const checkPayment = async (
   payment: NonNullable<Awaited<ReturnType<typeof ordersRepository.findPayment>>>
 ) => {
@@ -37,7 +38,11 @@ const checkPayment = async (
     return "Completed";
   }
 
-  const result = await khaltiService.lookup(payment.pidx);
+  // eSewa payment IDs start with "es-"
+  const result = payment.pidx.startsWith("es-")
+    ? await esewaService.lookup(payment.pidx, payment.amount)
+    : await khaltiService.lookup(payment.pidx);
+
   const status =
     result.status === "Completed" && result.total_amount !== payment.amount
       ? "Amount mismatch"
@@ -64,6 +69,19 @@ const startKhalti = async (order: Order) => {
     console.error(error);
     // The order is saved, so the customer can retry with POST /orders/:id/pay
     throw new OrderError("Could not start the Khalti payment", 502, order.id);
+  }
+};
+
+const startEsewa = async (order: Order) => {
+  const amount = order.total_amount * PAISA_PER_PRICE_UNIT;
+  try {
+    const pidx = `es-${crypto.randomUUID()}`;
+    const payment_url = `${env("API_URL")}/payments/esewa/redirect/${pidx}`;
+    await ordersRepository.createPayment({ order_id: order.id, pidx, payment_url, amount });
+    return payment_url;
+  } catch (error) {
+    console.error(error);
+    throw new OrderError("Could not start the eSewa payment", 502, order.id);
   }
 };
 
@@ -97,7 +115,9 @@ export const orderServices = {
     );
     if (!order) throw new OrderError("Your cart changed, please try again", 409);
 
-    const payment_url = data.payment_method === "khalti" ? await startKhalti(order) : null;
+    let payment_url: string | null = null;
+    if (data.payment_method === "khalti") payment_url = await startKhalti(order);
+    if (data.payment_method === "esewa") payment_url = await startEsewa(order);
     return { order, payment_url };
   },
 
@@ -123,14 +143,19 @@ export const orderServices = {
 
   pay: async (userId: string, orderId: string) => {
     const order = await orderServices.verify(userId, orderId);
-    if (order.payment_method !== "khalti") throw new OrderError("This is not a Khalti order", 409);
+    if (order.payment_method === "cod") {
+      throw new OrderError("This is not an online payment order", 409);
+    }
     if (order.payment_status === "paid") throw new OrderError("Order is already paid", 409);
 
     // Reuse an open link, so the customer cannot end up paying two of them.
     const open = (await ordersRepository.getPayments(order.id)).find((p) =>
       ["Initiated", "Pending"].includes(p.status)
     );
-    return { payment_url: open ? open.payment_url : await startKhalti(order) };
+    if (open) return { payment_url: open.payment_url };
+
+    const start = order.payment_method === "esewa" ? startEsewa : startKhalti;
+    return { payment_url: await start(order) };
   },
 
   handleCallback: async (pidx: string) => {
@@ -141,7 +166,12 @@ export const orderServices = {
 
   listAllForAdmin: () => ordersRepository.listAll(),
 
+  listStages: () => ordersRepository.listStages(),
+
   updateFulfillment: async (orderId: string, status: string) => {
+    const stages = await ordersRepository.listStages();
+    if (!stages.some((s) => s.key === status)) throw new OrderError("Unknown stage", 400);
+
     const order = await ordersRepository.updateFulfillment(orderId, status);
     if (!order) throw new OrderError("Order not found", 404);
     return order;

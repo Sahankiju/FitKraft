@@ -161,7 +161,7 @@ const enc = encodeURIComponent;
 export const api = {
   // Products
   products: async (): Promise<Product[]> => {
-    const rows = await request<any[]>("GET", "/products");
+    const rows = await request<any[]>("GET", "/products?limit=100");
 
     return rows.map((p) => ({
       id: p.id,
