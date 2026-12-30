@@ -221,7 +221,7 @@ export default function CartPage() {
                         <Text c="var(--muted)" ta="center" maw={320}>
                             Pick a design and customise it to your measurements.
                         </Text>
-                        <Button className="primaryButton" mt="sm" onClick={() => navigate("/products")}>
+                        <Button className="primaryButton" mt="sm" onClick={() => navigate("/product")}>
                             Browse designs
                         </Button>
                     </Stack>
