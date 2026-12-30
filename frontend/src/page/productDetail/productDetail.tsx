@@ -8,6 +8,7 @@ import {
     Box,
     Alert,
 } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 
 import axios from "axios";
 import { useEffect, useState } from "react";
@@ -120,13 +121,30 @@ function Detail({ product, groups }: ProductDetailData) {
                 },
                 { withCredentials: true }
             );
+
+            notifications.show({
+                title: "Added to cart",
+                message: `"${product.name}" has been added to your cart.`,
+                color: "green",
+            });
         } catch (err) {
             if (axios.isAxiosError(err) && err.response?.status === 400) {
-                setCartError(err.response.data?.message ?? "Could not add this item to your cart.");
+                const message = err.response.data?.message ?? "Could not add this item to your cart.";
+                setCartError(message);
+                notifications.show({
+                    title: "Couldn't add to cart",
+                    message,
+                    color: "red",
+                });
             } else if (axios.isAxiosError(err) && err.response?.status === 401) {
                 navigate("/login");
             } else {
                 setCartError("Something went wrong. Please try again.");
+                notifications.show({
+                    title: "Something went wrong",
+                    message: "Please try again.",
+                    color: "red",
+                });
             }
         } finally {
             setAddingToCart(false);

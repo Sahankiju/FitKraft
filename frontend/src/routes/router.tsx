@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import RootLayout from "../layouts/rootLayouts";
 import AdminLayout from "../layouts/adminRootLayout";
@@ -44,6 +44,10 @@ export const router = createBrowserRouter([
     HydrateFallback,
     children: [
       {
+        index: true,
+        element: <Navigate to="/home" replace />,
+      },
+      {
         path: "/home",
         element: <RootLayout />,
         children: [
@@ -56,25 +60,25 @@ export const router = createBrowserRouter([
         ],
       },
       {
-  path: "/about",
-  element: <RootLayout />,
-  children: [
-    {
-      index: true,
-      element: <AboutPage />,
-    },
-  ],
-},
-{
-  path: "/contact",
-  element: <RootLayout />,
-  children: [
-    {
-      index: true,
-      element: <ContactPage />,
-    },
-  ],
-},
+        path: "/about",
+        element: <RootLayout />,
+        children: [
+          {
+            index: true,
+            element: <AboutPage />,
+          },
+        ],
+      },
+      {
+        path: "/contact",
+        element: <RootLayout />,
+        children: [
+          {
+            index: true,
+            element: <ContactPage />,
+          },
+        ],
+      },
       {
         path: "/profile",
         element: <RootLayout />,

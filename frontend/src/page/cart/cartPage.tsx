@@ -12,6 +12,7 @@ import {
     Loader,
     Alert,
 } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import CartProductCard from "../../components/cart/cartProductCard";
 import CartSummary from "../../components/cart/cartSummary";
 import type { CartResponse } from "../../types/cart";
@@ -146,18 +147,31 @@ export default function CartPage() {
         );
         try {
             await axios.delete(`${API_URL}/cart/items/${itemId}`, { withCredentials: true });
+            notifications.show({
+                title: "Item removed",
+                message: "The item has been removed from your cart.",
+                color: "green",
+            });
             await fetchCart();
         } catch {
+            notifications.show({
+                title: "Couldn't remove item",
+                message: "Something went wrong. Please try again.",
+                color: "red",
+            });
             await fetchCart();
         }
     };
 
     const handleCheckout = () => {
-        if (!cart || cart.items.some((item) => !item.is_available)) {
+        if (!cart) return;
+
+        if (cart.items.some((item) => !item.is_available)) {
             return;
         }
+
         navigate("/checkout");
-    };;
+    };
 
     if (loading) {
         return (

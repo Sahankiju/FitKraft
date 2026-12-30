@@ -17,6 +17,7 @@ import {
     Loader,
     Alert,
 } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { authClient } from "../../lib/auth-client";
 import type { CartResponse } from "../../types/cart";
 
@@ -62,9 +63,9 @@ export default function CheckoutPage() {
     };
 
     const handlePlaceOrder = async () => {
-        setFormError(null);
+    setFormError(null);
 
-        const validationError = validate();
+    const validationError = validate();
         if (validationError) {
             setFormError(validationError);
             return;
@@ -86,23 +87,35 @@ export default function CheckoutPage() {
             const { order, payment_url } = data;
 
             if (payment_url) {
-                window.location.href = payment_url; // Khalti or eSewa: leaves the site
+                window.location.href = payment_url; // Khalti or eSewa: leaves the site, no toast needed
             } else {
+                notifications.show({
+                    title: "Order placed",
+                    message: "Your order has been placed. Pay when it arrives.",
+                    color: "green",
+                });
                 navigate(`/orders/${order.id}`); // COD: no payment step needed
             }
         } catch (err) {
             if (axios.isAxiosError(err)) {
                 const status = err.response?.status;
                 const message = err.response?.data?.message;
+                let shown = "Something went wrong. Please try again.";
 
-                if (status === 400) setFormError(message ?? "Invalid input. Please check your details.");
-                else if (status === 401) navigate("/login");
-                else if (status === 404) setFormError(message ?? "Something wasn't found. Please refresh and try again.");
-                else if (status === 409) setFormError(message ?? "Your cart has changed. Please review it again.");
-                else if (status === 502) setFormError(message ?? "Payment link failed, but your order was saved.");
-                else setFormError("Something went wrong. Please try again.");
+                if (status === 400) shown = message ?? "Invalid input. Please check your details.";
+                else if (status === 401) {
+                    navigate("/login");
+                    return;
+                } else if (status === 404) shown = message ?? "Something wasn't found. Please refresh and try again.";
+                else if (status === 409) shown = message ?? "Your cart has changed. Please review it again.";
+                else if (status === 502) shown = message ?? "Payment link failed, but your order was saved.";
+
+                setFormError(shown);
+                notifications.show({ title: "Couldn't place order", message: shown, color: "red" });
             } else {
-                setFormError(`Unexpected error: ${err instanceof Error ? err.message : String(err)}`);
+                const shown = `Unexpected error: ${err instanceof Error ? err.message : String(err)}`;
+                setFormError(shown);
+                notifications.show({ title: "Couldn't place order", message: shown, color: "red" });
             }
         } finally {
             setSubmitting(false);

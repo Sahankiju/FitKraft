@@ -1,5 +1,5 @@
-
 import { Hono } from "hono";
+import { adminOnly } from "../middlewares/admin";
 
 import {
   createCustomisationGroupController,
@@ -21,106 +21,25 @@ import {
 
 const customisationRoutes = new Hono();
 
-/* -------------------------------------------------------------------------- */
-/* CUSTOMISATION GROUPS                                                       */
-/* -------------------------------------------------------------------------- */
+/* GROUPS */
+customisationRoutes.get("/customisation-groups", getAllCustomisationGroupsController);
+customisationRoutes.get("/customisation-groups/reusable", getReusableCustomisationGroupsController);
+customisationRoutes.post("/customisation-groups", adminOnly, createCustomisationGroupController);
+customisationRoutes.get("/customisation-groups/:groupId", getCustomisationGroupController);
+customisationRoutes.patch("/customisation-groups/:groupId", adminOnly, updateCustomisationGroupController);
+customisationRoutes.delete("/customisation-groups/:groupId", adminOnly, deleteCustomisationGroupController);
+customisationRoutes.get("/customisation-groups/:groupId/products", getProductsUsingCustomisationGroupController);
 
-// GET all customisation groups
-customisationRoutes.get(
-  "/customisation-groups",
-  getAllCustomisationGroupsController
-);
+/* OPTIONS */
+customisationRoutes.get("/customisation-groups/:groupId/options", getCustomisationOptionsController);
+customisationRoutes.post("/customisation-groups/:groupId/options", adminOnly, createCustomisationOptionController);
+customisationRoutes.patch("/customisation-options/:optionId", adminOnly, updateCustomisationOptionController);
+customisationRoutes.delete("/customisation-options/:optionId", adminOnly, deleteCustomisationOptionController);
 
-// GET reusable customisation groups
-customisationRoutes.get(
-  "/customisation-groups/reusable",
-  getReusableCustomisationGroupsController
-);
-
-// CREATE customisation group
-customisationRoutes.post(
-  "/customisation-groups",
-  createCustomisationGroupController
-);
-
-// GET customisation group by ID
-customisationRoutes.get(
-  "/customisation-groups/:groupId",
-  getCustomisationGroupController
-);
-
-// UPDATE customisation group
-customisationRoutes.patch(
-  "/customisation-groups/:groupId",
-  updateCustomisationGroupController
-);
-
-// DELETE customisation group
-customisationRoutes.delete(
-  "/customisation-groups/:groupId",
-  deleteCustomisationGroupController
-);
-
-// GET products using a customisation group
-customisationRoutes.get(
-  "/customisation-groups/:groupId/products",
-  getProductsUsingCustomisationGroupController
-);
-
-/* -------------------------------------------------------------------------- */
-/* CUSTOMISATION OPTIONS                                                      */
-/* -------------------------------------------------------------------------- */
-
-// GET all options for a customisation group
-customisationRoutes.get(
-  "/customisation-groups/:groupId/options",
-  getCustomisationOptionsController
-);
-
-// CREATE option inside a group
-customisationRoutes.post(
-  "/customisation-groups/:groupId/options",
-  createCustomisationOptionController
-);
-
-// UPDATE customisation option
-customisationRoutes.patch(
-  "/customisation-options/:optionId",
-  updateCustomisationOptionController
-);
-
-// DELETE customisation option
-customisationRoutes.delete(
-  "/customisation-options/:optionId",
-  deleteCustomisationOptionController
-);
-
-/* -------------------------------------------------------------------------- */
-/* PRODUCT CUSTOMISATIONS                                                     */
-/* -------------------------------------------------------------------------- */
-
-// GET product customisations with options
-customisationRoutes.get(
-  "/products/:productId/customisations",
-  getProductCustomisationsController
-);
-
-// ATTACH customisation group to product
-customisationRoutes.post(
-  "/products/:productId/customisations",
-  attachCustomisationGroupController
-);
-
-// UPDATE product customisation (required, display_order)
-customisationRoutes.patch(
-  "/products/:productId/customisations/:groupId",
-  updateProductCustomisationController
-);
-
-// DETACH customisation group from product
-customisationRoutes.delete(
-  "/products/:productId/customisations/:groupId",
-  detachCustomisationGroupController
-);
+/* PRODUCT CUSTOMISATIONS */
+customisationRoutes.get("/products/:productId/customisations", getProductCustomisationsController);
+customisationRoutes.post("/products/:productId/customisations", adminOnly, attachCustomisationGroupController);
+customisationRoutes.patch("/products/:productId/customisations/:groupId", adminOnly, updateProductCustomisationController);
+customisationRoutes.delete("/products/:productId/customisations/:groupId", adminOnly, detachCustomisationGroupController);
 
 export default customisationRoutes;
