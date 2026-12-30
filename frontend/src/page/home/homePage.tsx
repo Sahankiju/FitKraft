@@ -6,12 +6,16 @@ import {
   Text,
   Box,
   Anchor,
-  Title
+  Title,
 } from "@mantine/core";
+
 import { useMediaQuery } from "@mantine/hooks";
+
 import { FeaturedCategories } from "../../components/categories/featuredCategory";
 import HowItWorks from "../../components/site/howItWorks";
-import AboutUs from "../about/aboutUs";
+import AboutUs from "../about/aboutPage";
+import ContactUs from "../contact/contactPage";
+
 import HeroSection from "../../components/site/heroSection";
 import BestSeller from "../../components/categories/bestSeller";
 import { useEffect } from "react";
@@ -19,13 +23,28 @@ import { Link } from "react-router-dom";
 
 export default function HomePage() {
   const isMd = useMediaQuery("(min-width: 768px)");
-    useEffect(() => {
-    if (sessionStorage.getItem("scrollToHowItWorks") === "true") {
-      document.getElementById("howitworks")?.scrollIntoView({
-        behavior: "smooth",
-      });
 
-      sessionStorage.removeItem("scrollToHowItWorks");
+  // Handle smooth scrolling from Navbar
+  useEffect(() => {
+    const section = sessionStorage.getItem("scrollToSection");
+
+    const scrollTo = section ||
+      (sessionStorage.getItem("scrollToHowItWorks") === "true"
+        ? "howitworks"
+        : null);
+
+    if (scrollTo) {
+      const timer = setTimeout(() => {
+        document.getElementById(scrollTo)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+
+        sessionStorage.removeItem("scrollToSection");
+        sessionStorage.removeItem("scrollToHowItWorks");
+      }, 300);
+
+      return () => clearTimeout(timer);
     }
   }, []);
 
@@ -45,7 +64,10 @@ export default function HomePage() {
               </Text>
 
               <Group justify="flex-start" align="center">
-                <Title fw={{ base: 600, md: 700 }} fz={{ base: "20px", md: "30px" }}>
+                <Title
+                  fw={{ base: 600, md: 700 }}
+                  fz={{ base: "20px", md: "30px" }}
+                >
                   Featured Categories
                 </Title>
               </Group>
@@ -58,7 +80,10 @@ export default function HomePage() {
           <Box component="section" pt={isMd ? "50px" : "25px"} w="100%">
             <Stack gap={isMd ? 10 : 0} w="100%">
               <Group justify="space-between" align="center">
-                <Title fw={{ base: 600, md: 700 }} fz={{ base: "20px", md: "30px" }}>
+                <Title
+                  fw={{ base: 600, md: 700 }}
+                  fz={{ base: "20px", md: "30px" }}
+                >
                   Featured Products
                 </Title>
 
@@ -72,16 +97,37 @@ export default function HomePage() {
           </Box>
 
           {/* How It Works Section */}
-          <Box component="section" pt={isMd ? "50px" : "25px"} w="100%" id="howitworks">
+          <Box
+            component="section"
+            pt={isMd ? "50px" : "25px"}
+            w="100%"
+            id="howitworks"
+          >
             <HowItWorks />
           </Box>
 
           {/* About Us Section */}
-          <Box component="section" pt={isMd ? "50px" : "25px"} w="100%">
+          <Box
+            component="section"
+            pt={isMd ? "50px" : "25px"}
+            w="100%"
+            id="about"
+          >
             <AboutUs />
           </Box>
+
+          {/* Contact Us Section */}
+          <Box
+            component="section"
+            pt={isMd ? "50px" : "25px"}
+            w="100%"
+            id="contact"
+          >
+            <ContactUs />
+          </Box>
+
         </Stack>
-      </Box>      
+      </Box>
     </ScrollArea>
   );
 }
