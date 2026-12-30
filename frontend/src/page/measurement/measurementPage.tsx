@@ -1,7 +1,8 @@
 
 import {  useState } from "react";
+
 import axios from "axios";
-import { Button, Flex, Group, Modal, Text, Stack, Box, Anchor } from "@mantine/core";
+import { Button, Flex, Group, Modal, Text, Stack, Box } from "@mantine/core";
 
 import type {
     MeasurementProfile,
@@ -10,7 +11,7 @@ import type {
 
 import MeasureGuide from "../../components/measurement/measureGuide";
 import MeasurementForm from "../../components/measurement/measurementForm";
-import classes from "../../components/measurement/measurement.module.css";
+
 import ProfileList, { type NewProfileInput } from "../../components/measurement/profileList";
 import { notifications } from "@mantine/notifications";
 import { useLoaderData, useNavigate, Link } from "react-router-dom";
@@ -35,22 +36,21 @@ export default function MeasurementPage() {
     const [editing, setEditing] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-    const [confirmOpen, setConfirmOpen] = useState(false); 
+    const [confirmOpen, setConfirmOpen] = useState(false);
     const [draftVersion, setDraftVersion] = useState(0);
     const [newProfileInput, setNewProfileInput] = useState<NewProfileInput | null>(null);
-    
-    
+
     const navigate = useNavigate();
 
     const { data: session, isPending } = authClient.useSession();
 
     if (isPending) {
-        return <Text ta="center" mt="xl">Checking your session...</Text>;
+        return <Text ta="center" mt="xl" px="md">Checking your session...</Text>;
     }
 
     if (!session?.user) {
         return (
-            <Box w="85%" py="xl" mx="auto">
+            <Box px="md" py="xl" mx="auto" maw={420}>
                 <Stack align="center" gap="sm">
                     <Text fw={600} fz="xl">
                         Sign in required
@@ -60,12 +60,12 @@ export default function MeasurementPage() {
                         Please sign in to view and manage your measurement profiles.
                     </Text>
 
-                    <Anchor component={Link} to="/login" fw={600}>
+                    <Button component={Link} to="/login" fullWidth>
                         Sign in to your account
-                    </Anchor>
-                    <Anchor onClick={()=>navigate(-1)} fw={600}>
-                        Back
-                    </Anchor>
+                    </Button>
+                    <Button variant="subtle" onClick={() => navigate(-1)} fullWidth>
+                        ← Back
+                    </Button>
                 </Stack>
             </Box>
         );
@@ -77,7 +77,7 @@ export default function MeasurementPage() {
     : (profiles.find((profile) => profile.id === selectedId) ??
             profiles[0] ??
             null);
-    
+
     // What the form starts with while a new profile is being created
     const draft =
     creating && newProfileInput
@@ -87,7 +87,7 @@ export default function MeasurementPage() {
         profiles.find((p) => p.id === newProfileInput.copyFromId)?.measurements ?? {},
     }
     : null;
-    
+
     const handleUseProfile = () => {
         if (!selected) return;
 
@@ -100,10 +100,9 @@ export default function MeasurementPage() {
             color: "green",
         });
 
-         navigate(-1);
-        
-    };   
-         
+        navigate(-1);
+    };
+
     const handleSelect = (id: string) => {
         setSelectedId(id);
         setCreating(false);
@@ -198,33 +197,33 @@ export default function MeasurementPage() {
 
 
     return (
-        <Box w="85%" py="lg" mx="auto">
+        <Box w={{ base: "100%", md: "85%" }} px={{ base: "sm", sm: "lg", md: 0 }} py={{ base: "sm", md: "lg" }} mx="auto">
             <Stack gap="lg">
-                {error && (
-                    <Text c="red">
-                        {error}
-                    </Text>
-                )}
-                <Stack gap={0}>
+                <Box>
+                    <Button variant="subtle" px={0} mb="xs" onClick={() => navigate(-1)}>
+                        ← Back
+                    </Button>
                     <Text
-                    fw={{ base: 300, md: 500 }}
-                    fz={{ base: "20px", md: "40px" }}
+                        fw={{ base: 600, md: 500 }}
+                        fz={{ base: 22, sm: 30, md: 40 }}
+                        lh={1.2}
                     >
-                    Measurement profiles</Text>
-                    <Text
-                      c="dimmed"
-                      fz={{ base: "12px", md: "15px" }}
-                    >Save measurements once and reuse them for every order.</Text>
-                </Stack>
+                        Measurement profiles
+                    </Text>
+                    <Text c="dimmed" fz={{ base: 13, md: 15 }}>
+                        Save measurements once and reuse them for every order.
+                    </Text>
+                </Box>
+
+                {error && <Text c="red">{error}</Text>}
 
                 <Flex
-                    gap="xl"
-                    align="flex-start"
-                    className={classes.pageLayout}
-                    
+                    direction={{ base: "column", md: "row" }}
+                    gap={{ base: "md", md: "xl" }}
+                    align={{ base: "stretch", md: "flex-start" }}
                 >
-                    {/* Left: profile list + guide */}
-                    <Stack className={classes.sidebar} >
+                    {/* Profile list (+ guide on desktop) */}
+                    <Stack w={{ base: "100%", md: 300 }} miw={0} style={{ flexShrink: 0 }}>
                         <ProfileList
                             profiles={profiles}
                             selectedId={selected?.id ?? null}
@@ -232,11 +231,13 @@ export default function MeasurementPage() {
                             onCreate={handleCreateClick}
                         />
 
-                        <MeasureGuide />
+                        <Box visibleFrom="md">
+                            <MeasureGuide />
+                        </Box>
                     </Stack>
 
-                    {/* Right: form */}
-                    <Box className={classes.content}>
+                    {/* Form */}
+                    <Box flex={{ md: 1 }} miw={0}>
                         {selected || creating ? (
                             <MeasurementForm
                                 key={`${creating ? `new-${draftVersion}` : selected?.id}-${creating || editing}`}
@@ -256,6 +257,11 @@ export default function MeasurementPage() {
                                 Click "+ Create new profile" to add one.
                             </Text>
                         )}
+                    </Box>
+
+                    {/* Mobile and tablet: guide goes below the form */}
+                    <Box hiddenFrom="md">
+                        <MeasureGuide />
                     </Box>
                 </Flex>
             </Stack>

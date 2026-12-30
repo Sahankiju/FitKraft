@@ -1,4 +1,4 @@
-import { Paper, Title, Group, Text, Button, Divider, Badge, Stack } from "@mantine/core";
+import { Paper, Title, Group, Text, Button, Divider, Stack } from "@mantine/core";
 
 type Props = {
     subtotal: number;
@@ -7,45 +7,50 @@ type Props = {
     hasUnavailableItems: boolean;
 };
 
+const npr = (amount: number) => `NPR ${amount.toLocaleString("en-IN")}`;
+
 export default function CartSummary({ subtotal, itemCount, onCheckout, hasUnavailableItems }: Props) {
+    const rows = [
+        { label: `Subtotal (${itemCount} ${itemCount === 1 ? "item" : "items"})`, value: npr(subtotal) },
+        { label: "Shipping", value: "Free" },
+        { label: "Tailoring", value: "Included" },
+    ];
+
     return (
-        <Paper withBorder p="lg" radius="md">
-            <Title order={3} mb="lg">
+        <Paper
+            p={{ base: "md", sm: "lg" }}
+            radius="lg"
+            bg="var(--surface)"
+            style={{ border: "1px solid var(--line)", boxShadow: "var(--shadow)" }}
+        >
+            <Title order={3} ff="var(--display)" fw={600} mb="md">
                 Order summary
             </Title>
 
             <Stack gap="xs">
-                <Group justify="space-between">
-                    <Text size="sm" c="dimmed">
-                        Subtotal
-                    </Text>
-                    <Text size="sm">NPR {subtotal.toLocaleString("en-IN")}</Text>
-                </Group>
-
-                <Group justify="space-between">
-                    <Text size="sm" c="dimmed">
-                        Shipping
-                    </Text>
-                    <Text size="sm">Free</Text>
-                </Group>
-
-                <Group justify="space-between">
-                    <Text size="sm" c="dimmed">
-                        Tailoring
-                    </Text>
-                    <Text size="sm">Included</Text>
-                </Group>
+                {rows.map(({ label, value }) => (
+                    <Group key={label} justify="space-between">
+                        <Text size="sm" c="var(--muted)">
+                            {label}
+                        </Text>
+                        <Text size="sm">{value}</Text>
+                    </Group>
+                ))}
             </Stack>
 
-            <Divider my="md" />
+            <Divider my="md" color="var(--line)" />
 
             <Group justify="space-between" mb="lg">
                 <Text fw={700}>Total</Text>
-                <Text fw={700}>NPR {subtotal.toLocaleString("en-IN")}</Text>
+                <Text fw={700} fz={22} c="var(--brand)">
+                    {npr(subtotal)}
+                </Text>
             </Group>
 
             <Button
                 fullWidth
+                size="md"
+                radius="xl"
                 className="primaryButton"
                 disabled={itemCount === 0 || hasUnavailableItems}
                 onClick={onCheckout}
@@ -54,16 +59,14 @@ export default function CartSummary({ subtotal, itemCount, onCheckout, hasUnavai
             </Button>
 
             {hasUnavailableItems && (
-                <Text size="xs" c="red" ta="center" mt="xs">
+                <Text size="xs" c="var(--danger)" ta="center" mt="xs">
                     Remove unavailable items to continue.
                 </Text>
             )}
 
-            <Group justify="center" mt="sm">
-                <Badge variant="outline" color="gray">
-                    Khalti
-                </Badge>
-            </Group>
+            <Text size="xs" c="var(--muted)" ta="center" mt="sm">
+                Pay with Khalti
+            </Text>
         </Paper>
     );
 }

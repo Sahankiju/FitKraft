@@ -1,4 +1,5 @@
 import {
+    Accordion,
     Card,
     Stack,
     Title,
@@ -6,7 +7,7 @@ import {
     Group,
     Button,
     Textarea,
-    Divider,
+    
 } from "@mantine/core";
 
 import type { ProductGroup } from "../../page/productDetail/productDetail.Loader";
@@ -30,9 +31,9 @@ export default function CustomizeCard({
     onNotes,
 }: Props) {
     return (
-        <Card withBorder radius="md" padding="lg">
-            <Stack gap="lg">
-                <Title order={3}>
+        <Card withBorder radius="md" padding="md">
+            <Stack gap="md">
+                <Title order={3} fz={{ base: 18, sm: 22 }}>
                     Customize your garment
                 </Title>
 
@@ -41,56 +42,80 @@ export default function CustomizeCard({
                         No customization options for this item.
                     </Text>
                 ) : (
-                    groups.map((group) => (
-                        <Stack key={group.id} gap="sm">
-                            <Text fw={600}>
-                                {group.name}
-                            </Text>
+                    <Accordion defaultValue={groups[0].id}>
+                        {groups.map((group) => {
+                            const current = group.options.find(
+                                (option) => option.id === selected[group.id]
+                            );
 
-                            <Group gap="xs">
-                                {group.options.map((option) => {
-                                    const isActive =
-                                        selected[group.id] === option.id;
+                            return (
+                                <Accordion.Item key={group.id} value={group.id}>
+                                    <Accordion.Control px={0}>
+                                        <Text fw={600} size="sm">
+                                            {group.name}
+                                        </Text>
+                                        {/* Shows the current choice even when closed */}
+                                        {current && (
+                                            <Text size="xs" c="dimmed">
+                                                {current.name}
+                                                {current.price_modifier > 0
+                                                    ? ` (${formatExtra(current.price_modifier)})`
+                                                    : ""}
+                                            </Text>
+                                        )}
+                                    </Accordion.Control>
 
-                                    return (
-                                        <Button
-                                            key={option.id}
-                                            aria-pressed={isActive}
-                                            variant={isActive ? "filled" : "outline"}
-                                            color={isActive ? "var(--brand)" : "var(--muted)"}
-                                            radius="xl"
-                                            size="sm"
-                                            styles={{
-                                                root: {
-                                                    backgroundColor: isActive
-                                                        ? undefined
-                                                        : "var(--bg)",
-                                                },
-                                            }}
-                                            onClick={() =>
-                                                onSelect(group.id, option.id)
-                                            }
-                                        >
-                                            <Stack gap={0} align="center">
-                                                <Text size="sm">
-                                                    {option.name}
-                                                </Text>
+                                    <Accordion.Panel>
+                                        <Group gap="xs">
+                                            {group.options.map((option) => {
+                                                const isActive =
+                                                    selected[group.id] === option.id;
 
-                                                {option.price_modifier > 0 && (
-                                                    <Text size="xs">
-                                                        {formatExtra(option.price_modifier)}
-                                                    </Text>
-                                                )}
-                                            </Stack>
-                                        </Button>
-                                    );
-                                })}
-                            </Group>
-                        </Stack>
-                    ))
+                                                return (
+                                                    <Button
+                                                        key={option.id}
+                                                        aria-pressed={isActive}
+                                                        variant={isActive ? "filled" : "outline"}
+                                                        color={isActive ? "var(--brand)" : "var(--muted)"}
+                                                        radius="xl"
+                                                        size="sm"
+                                                        h="auto"
+                                                        mih={40}
+                                                        maw="100%"
+                                                        py={6}
+                                                        styles={{
+                                                            root: {
+                                                                backgroundColor: isActive
+                                                                    ? undefined
+                                                                    : "var(--bg)",
+                                                            },
+                                                            label: { whiteSpace: "normal" },
+                                                        }}
+                                                        onClick={() =>
+                                                            onSelect(group.id, option.id)
+                                                        }
+                                                    >
+                                                        <Stack gap={0} align="center">
+                                                            <Text size="sm">
+                                                                {option.name}
+                                                            </Text>
+
+                                                            {option.price_modifier > 0 && (
+                                                                <Text size="xs">
+                                                                    {formatExtra(option.price_modifier)}
+                                                                </Text>
+                                                            )}
+                                                        </Stack>
+                                                    </Button>
+                                                );
+                                            })}
+                                        </Group>
+                                    </Accordion.Panel>
+                                </Accordion.Item>
+                            );
+                        })}
+                    </Accordion>
                 )}
-
-                <Divider />
 
                 <Textarea
                     classNames={{

@@ -3,10 +3,13 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import {
     Box,
+    Button,
     Container,
     Title,
     Text,
-    Grid,
+    Flex,
+
+    Paper,
     Stack,
     Center,
     Loader,
@@ -58,7 +61,7 @@ export default function CartPage() {
 
                         const groupBody = groupRes.data;
                         const optionsBody = optionsRes.data;
-                        console.log(JSON.stringify({ groupBody, optionsBody }, null, 2));
+
 
                         // Unwrap common response shapes.
                         const group = groupBody.data ?? groupBody.group ?? groupBody;
@@ -175,8 +178,8 @@ export default function CartPage() {
 
     if (loading) {
         return (
-            <Center py="xl">
-                <Loader />
+            <Center mih="60vh">
+                <Loader color="var(--brand)" />
             </Center>
         );
     }
@@ -191,44 +194,78 @@ export default function CartPage() {
         );
     }
 
+    const hasItems = cart.items.length > 0;
+    const hasUnavailableItems = cart.items.some((item) => !item.is_available);
+
     return (
-        <Box w="85%" py="md" mx="auto">
-            <Title order={2} mb="lg">
-                Shopping cart{" "}
-                <Text span c="dimmed" fw={400}>
-                    ({cart.item_count} items)
+        <Box maw={1180} px={{ base: "sm", sm: "lg" }} py={{ base: "md", md: "xl" }} mx="auto">
+            <Button variant="subtle" color="var(--brand)" px={0} mb="xs" onClick={() => navigate(-1)}>
+                ← Back
+            </Button>
+
+            <Box mb={{ base: "md", md: "xl" }}>
+                <Title order={1} ff="var(--display)" fw={600} fz={{ base: 26, sm: 32, md: 38 }}>
+                    Your cart
+                </Title>
+                <Text c="var(--muted)">
+                    {cart.item_count} {cart.item_count === 1 ? "item" : "items"}
                 </Text>
-            </Title>
+            </Box>
 
-            {cart.items.length === 0 ? (
-                <Text c="dimmed">Your cart is empty.</Text>
+            {!hasItems ? (
+                <Paper radius="lg" p="xl" bg="var(--surface)" style={{ border: "1px solid var(--line)" }}>
+                    <Stack align="center" gap="sm" py="xl">
+                        <Title order={3} ff="var(--display)" ta="center">
+                            Your cart is empty
+                        </Title>
+                        <Text c="var(--muted)" ta="center" maw={320}>
+                            Pick a design and customise it to your measurements.
+                        </Text>
+                        <Button className="primaryButton" mt="sm" onClick={() => navigate("/products")}>
+                            Browse designs
+                        </Button>
+                    </Stack>
+                </Paper>
             ) : (
-                <Grid gap="xl">
-                    <Grid.Col span={{ base: 12, md: 8 }}>
-                        <Stack gap="md">
-                            {cart.items.map((item) => (
-                                <CartProductCard
-                                    key={item.id}
-                                    item={item}
-                                    groupNameById={groupNameById}
-                                    optionNameById={optionNameById}
-                                    profileLabel={getProfileLabel(item.measurement_profile_id)}
-                                    onQuantityChange={handleQuantityChange}
-                                    onRemove={handleRemove}
-                                />
-                            ))}
-                        </Stack>
-                    </Grid.Col>
+                <Flex
+                    direction={{ base: "column", md: "row" }}
+                    align={{ base: "stretch", md: "flex-start" }}
+                    gap={{ base: "md", md: "xl" }}
+                >
+                    <Stack flex={{ md: 1 }} miw={0} gap="md">
+                        {hasUnavailableItems && (
+                            <Alert color="red" variant="light" radius="md">
+                                Remove unavailable items to continue to checkout.
+                            </Alert>
+                        )}
 
-                    <Grid.Col span={{ base: 12, md: 4 }}>
+                        {cart.items.map((item) => (
+                            <CartProductCard
+                                key={item.id}
+                                item={item}
+                                groupNameById={groupNameById}
+                                optionNameById={optionNameById}
+                                profileLabel={getProfileLabel(item.measurement_profile_id)}
+                                onQuantityChange={handleQuantityChange}
+                                onRemove={handleRemove}
+                            />
+                        ))}
+                    </Stack>
+
+                    <Box
+                        w={{ base: "100%", md: 340 }}
+                        pos={{ base: "static", md: "sticky" }}
+                        top={{ md: 16 }}
+                        style={{ flexShrink: 0 }}
+                    >
                         <CartSummary
                             subtotal={cart.subtotal}
                             itemCount={cart.item_count}
                             onCheckout={handleCheckout}
-                            hasUnavailableItems={cart.items.some((item) => !item.is_available)}
+                            hasUnavailableItems={hasUnavailableItems}
                         />
-                    </Grid.Col>
-                </Grid>
+                    </Box>
+                </Flex>
             )}
         </Box>
     );
