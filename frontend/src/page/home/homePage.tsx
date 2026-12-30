@@ -10,7 +10,6 @@ import {
 } from "@mantine/core";
 
 import { useMediaQuery } from "@mantine/hooks";
-import { useEffect } from "react";
 
 import { FeaturedCategories } from "../../components/categories/featuredCategory";
 import HowItWorks from "../../components/site/howItWorks";
