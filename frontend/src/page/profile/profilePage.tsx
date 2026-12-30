@@ -10,7 +10,6 @@ const CARDS = [
   { value: STATS.activeOrders, label: 'Active orders', sub: '1 in stitching' },
   { value: STATS.completed, label: 'Completed', sub: 'All time' },
   { value: STATS.measurements, label: 'Measurements', sub: 'Profiles saved' },
-  { value: STATS.wishlist, label: 'Wishlist', sub: '2 on sale' },
 ];
 
 export default function Profile() {
